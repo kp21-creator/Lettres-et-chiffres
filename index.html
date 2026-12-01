@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Le Mot & Le Compte — Multijoueur</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
     body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f8fafc; }
@@ -32,7 +32,7 @@
       </div>
 
       <div id="header-room-badge" class="hidden items-center gap-2">
-        <span id="net-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" title="Statut réseau"></span>
+        <span id="net-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
         <span class="text-xs text-slate-400 hidden sm:inline">Salon :</span>
         <span id="header-room-code" class="font-mono font-bold text-sm bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg text-emerald-400">-----</span>
       </div>
@@ -70,7 +70,7 @@
         </div>
 
         <div class="flex gap-2">
-          <input id="input-room-code" type="text" maxlength="6" placeholder="CODE (ex: E77MK)"
+          <input id="input-room-code" type="text" maxlength="6" placeholder="CODE (ex: ZW3S6)"
             class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase tracking-widest focus:outline-none focus:border-emerald-500" />
           <button id="btn-join-room"
             class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm transition">
@@ -82,7 +82,7 @@
       </div>
     </section>
 
-    <!-- ÉCRAN 2 : SALON D'ATTENTE (LOBBY) -->
+    <!-- ÉCRAN 2 : SALON D'ATTENTE -->
     <section id="screen-lobby" class="hidden space-y-5 max-w-xl mx-auto w-full">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 shadow-xl">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
@@ -103,7 +103,7 @@
           </div>
         </div>
 
-        <!-- Paramètres (Hôte uniquement) -->
+        <!-- Paramètres (Hôte) -->
         <div id="host-settings" class="hidden grid-cols-2 gap-3 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
           <div>
             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nombre de manches</label>
@@ -145,7 +145,6 @@
 
     <!-- ÉCRAN 3 : JEU EN COURS -->
     <section id="screen-game" class="hidden space-y-5">
-      <!-- Barre info manche -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
         <div>
           <span id="round-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300">Manche 1/6</span>
@@ -181,10 +180,8 @@
           <div id="target-number" class="text-4xl sm:text-5xl font-mono font-black text-amber-400 mt-0.5">000</div>
         </div>
 
-        <!-- Plaques disponibles -->
         <div id="numbers-pool" class="flex flex-wrap justify-center gap-2.5"></div>
 
-        <!-- Opérateurs -->
         <div class="flex justify-center gap-2.5">
           <button data-op="+" class="op-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 font-black text-xl transition">+</button>
           <button data-op="-" class="op-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 font-black text-xl transition">−</button>
@@ -192,7 +189,6 @@
           <button data-op="/" class="op-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 font-black text-xl transition">÷</button>
         </div>
 
-        <!-- Historique des calculs -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 min-h-[90px] space-y-1.5">
           <div class="flex justify-between items-center text-[11px] text-slate-500 uppercase font-bold">
             <span>Tes opérations</span>
@@ -209,7 +205,6 @@
         <p id="num-feedback" class="text-center text-xs font-semibold min-h-[18px]"></p>
       </div>
 
-      <!-- Barre d'état des joueurs pendant la manche -->
       <div id="live-status-bar" class="flex flex-wrap gap-2 justify-center"></div>
     </section>
 
@@ -255,52 +250,25 @@
 
   <script>
     // =========================================================
-    // CONFIGURATION RÉSEAU (STUN + TURN PUBLICS POUR TRAVERSER NAT/4G)
+    // RELAIS WEBSOCKET TEMPS RÉEL (MQTT OVER WSS - SANS BLOCAGE NAT)
     // =========================================================
-    const PEER_CONFIG = {
-      debug: 1,
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          {
-            urls: 'turn:openrelay.metered.ca:80',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:443',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          }
-        ],
-        iceCandidatePoolSize: 10
-      }
-    };
+    const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
+    const TOPIC_PREFIX = 'lmc-kp21-game/v1/';
 
-    const APP_PREFIX = 'lmc2026-room-';
-
-    // État global
-    let peer = null;
+    let client = null;
     let isHost = false;
-    let myId = '';
+    const myId = 'u_' + Math.random().toString(36).slice(2, 10);
     let myPseudo = '';
     let roomCode = '';
-    let hostConn = null;
-    let guestConns = {}; // peerId -> DataConnection
+    let hostSyncInterval = null;
+    let joinAckReceived = false;
 
     let gameState = {
-      players: [], // { id, pseudo, score, isHost, ready, lastResult }
+      players: [],
       totalRounds: 6,
       roundTime: 45,
       currentRound: 0,
-      roundType: 'letters', // 'letters' | 'numbers'
+      roundType: 'letters',
       letters: [],
       numbers: [],
       target: 0,
@@ -309,20 +277,13 @@
     };
 
     let timerInterval = null;
-
-    // État local manche lettres
     let selectedLetterIndices = [];
     let hasSubmittedRound = false;
-
-    // État local manche chiffres
-    let numTiles = []; // { id, val, used }
+    let numTiles = [];
     let selectedTileId = null;
     let selectedOp = null;
-    let calcHistory = []; // { a, op, b, res, tileA, tileB, newTile }
+    let calcHistory = [];
 
-    // =========================================================
-    // UTILITAIRES UI
-    // =========================================================
     const $ = id => document.getElementById(id);
 
     function showScreen(name) {
@@ -332,8 +293,7 @@
     }
 
     function setNetStatus(color, text) {
-      const dot = $('net-dot');
-      dot.className = `w-2.5 h-2.5 rounded-full ${color}`;
+      $('net-dot').className = `w-2.5 h-2.5 rounded-full ${color}`;
       if ($('lobby-net-info')) $('lobby-net-info').textContent = text;
     }
 
@@ -345,27 +305,59 @@
     }
 
     function getCleanInviteUrl(code) {
-      // Utilise l'URL de production principale si on est sur un deploy-preview Netlify
-      let origin = window.location.origin;
-      if (origin.includes('--') && origin.endsWith('.netlify.app')) {
-        origin = 'https://' + origin.split('--')[1];
-      }
-      return `${origin}${window.location.pathname}?room=${code}`;
+      return `${window.location.origin}${window.location.pathname}?room=${code}`;
     }
 
-    // Pré-remplir le code salon depuis ?room=...
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const r = params.get('room');
-      if (r) {
-        $('input-room-code').value = r.toUpperCase().trim();
-      }
+      if (r) $('input-room-code').value = r.toUpperCase().trim();
       const savedName = localStorage.getItem('lmc_pseudo');
       if (savedName) $('input-pseudo').value = savedName;
     });
 
+    function roomTopic(code) {
+      return TOPIC_PREFIX + code;
+    }
+
+    function publishMsg(obj) {
+      if (client && client.connected && roomCode) {
+        client.publish(roomTopic(roomCode), JSON.stringify({ ...obj, senderId: myId }));
+      }
+    }
+
+    function connectBroker(onConnected) {
+      if (client) {
+        try { client.end(true); } catch {}
+      }
+      client = mqtt.connect(BROKER_URL, {
+        clientId: 'lmc_' + myId + '_' + Date.now(),
+        clean: true,
+        connectTimeout: 8000,
+        reconnectPeriod: 2000
+      });
+
+      client.on('connect', () => {
+        client.subscribe(roomTopic(roomCode), err => {
+          if (!err && onConnected) onConnected();
+        });
+      });
+
+      client.on('message', (_topic, payload) => {
+        let msg;
+        try { msg = JSON.parse(payload.toString()); } catch { return; }
+        if (msg.senderId === myId) return;
+        if (isHost) handleHostMessage(msg);
+        else handleGuestMessage(msg);
+      });
+
+      client.on('error', () => {
+        setNetStatus('bg-amber-400', 'Reconnexion au relais...');
+      });
+    }
+
     // =========================================================
-    // CONNEXION MULTIJOUEUR (HÔTE & INVITÉ)
+    // CRÉER / REJOINDRE UN SALON
     // =========================================================
     $('btn-create-room').addEventListener('click', () => {
       const pseudo = $('input-pseudo').value.trim() || 'Hôte';
@@ -377,10 +369,7 @@
       $('home-status').textContent = 'Création du salon en cours...';
       $('home-status').classList.remove('hidden');
 
-      peer = new Peer(APP_PREFIX + roomCode, PEER_CONFIG);
-
-      peer.on('open', id => {
-        myId = id;
+      connectBroker(() => {
         gameState.players = [{ id: myId, pseudo: myPseudo, score: 0, isHost: true, ready: false, lastResult: null }];
         $('header-room-badge').classList.remove('hidden');
         $('header-room-badge').classList.add('flex');
@@ -392,27 +381,12 @@
         setNetStatus('bg-emerald-400', 'Salon en ligne • Prêt à recevoir tes amis');
         renderLobby();
         showScreen('lobby');
-      });
+        broadcastState();
 
-      peer.on('connection', conn => {
-        conn.on('open', () => {
-          guestConns[conn.peer] = conn;
-          setNetStatus('bg-emerald-400', `${Object.keys(guestConns).length + 1} joueur(s) connecté(s)`);
-        });
-
-        conn.on('data', data => handleHostMessage(conn, data));
-
-        conn.on('close', () => {
-          delete guestConns[conn.peer];
-          gameState.players = gameState.players.filter(p => p.id !== conn.peer);
-          broadcastState();
-          renderLobby();
-        });
-      });
-
-      peer.on('error', err => {
-        $('home-status').textContent = 'Erreur réseau (' + err.type + '). Réessaie dans 2 secondes.';
-        $('home-status').classList.remove('hidden');
+        clearInterval(hostSyncInterval);
+        hostSyncInterval = setInterval(() => {
+          if (gameState.phase === 'lobby') broadcastState();
+        }, 2500);
       });
     });
 
@@ -420,7 +394,7 @@
       const pseudo = $('input-pseudo').value.trim() || 'Joueur';
       const code = $('input-room-code').value.trim().toUpperCase();
       if (code.length < 4) {
-        $('home-status').textContent = 'Entre le code du salon (ex: E77MK).';
+        $('home-status').textContent = 'Entre le code du salon (ex: ZW3S6).';
         $('home-status').classList.remove('hidden');
         return;
       }
@@ -428,53 +402,29 @@
       myPseudo = pseudo;
       isHost = false;
       roomCode = code;
+      joinAckReceived = false;
 
       $('home-status').textContent = `Connexion au salon ${roomCode}...`;
       $('home-status').classList.remove('hidden');
 
-      peer = new Peer(undefined, PEER_CONFIG);
+      connectBroker(() => {
+        publishMsg({ type: 'JOIN', pseudo: myPseudo });
+        const retryJoin = setInterval(() => {
+          if (joinAckReceived) clearInterval(retryJoin);
+          else publishMsg({ type: 'JOIN', pseudo: myPseudo });
+        }, 1200);
 
-      peer.on('open', id => {
-        myId = id;
-        const targetPeerId = APP_PREFIX + roomCode;
-        hostConn = peer.connect(targetPeerId, { reliable: true });
-
-        const connectTimeout = setTimeout(() => {
-          if (!hostConn.open) {
-            $('home-status').textContent = `Impossible de joindre le salon ${roomCode}. Vérifie que l'hôte a toujours sa page ouverte.`;
+        setTimeout(() => {
+          clearInterval(retryJoin);
+          if (!joinAckReceived) {
+            $('home-status').textContent = `Aucun hôte trouvé sur le code ${roomCode}. Vérifie le code ou demande à l'hôte de recréer le salon.`;
           }
         }, 9000);
-
-        hostConn.on('open', () => {
-          clearTimeout(connectTimeout);
-          hostConn.send({ type: 'JOIN', pseudo: myPseudo });
-          $('header-room-badge').classList.remove('hidden');
-          $('header-room-badge').classList.add('flex');
-          $('header-room-code').textContent = roomCode;
-          $('lobby-code-display').textContent = roomCode;
-          $('guest-wait-msg').classList.remove('hidden');
-          setNetStatus('bg-emerald-400', 'Connecté au salon de l’hôte');
-          showScreen('lobby');
-        });
-
-        hostConn.on('data', data => handleGuestMessage(data));
-
-        hostConn.on('close', () => {
-          alert('L’hôte a fermé le salon.');
-          location.reload();
-        });
-      });
-
-      peer.on('error', err => {
-        $('home-status').textContent = `Salon ${roomCode} introuvable ou bloqué (${err.type}).`;
-        $('home-status').classList.remove('hidden');
       });
     });
 
-    // Boutons copie lien & code
     $('btn-copy-link').addEventListener('click', () => {
-      const url = getCleanInviteUrl(roomCode);
-      navigator.clipboard.writeText(url);
+      navigator.clipboard.writeText(getCleanInviteUrl(roomCode));
       $('btn-copy-link').textContent = 'Lien copié !';
       setTimeout(() => $('btn-copy-link').textContent = "Copier le lien d'invitation", 2000);
     });
@@ -486,33 +436,31 @@
     });
 
     // =========================================================
-    // MESSAGES HÔTE <-> INVITÉS
+    // SYNCHRONISATION HÔTE <-> INVITÉS
     // =========================================================
     function broadcastState() {
       if (!isHost) return;
-      const payload = { type: 'STATE', state: gameState };
-      Object.values(guestConns).forEach(conn => {
-        if (conn.open) conn.send(payload);
-      });
+      publishMsg({ type: 'STATE', state: gameState });
     }
 
-    function handleHostMessage(conn, msg) {
+    function handleHostMessage(msg) {
       if (msg.type === 'JOIN') {
-        const exists = gameState.players.find(p => p.id === conn.peer);
+        const exists = gameState.players.find(p => p.id === msg.senderId);
         if (!exists) {
           gameState.players.push({
-            id: conn.peer,
+            id: msg.senderId,
             pseudo: String(msg.pseudo || 'Invité').slice(0, 16),
             score: 0,
             isHost: false,
             ready: false,
             lastResult: null
           });
+          setNetStatus('bg-emerald-400', `${gameState.players.length} joueur(s) connecté(s)`);
+          renderLobby();
         }
-        renderLobby();
         broadcastState();
       } else if (msg.type === 'SUBMIT_ROUND') {
-        const player = gameState.players.find(p => p.id === conn.peer);
+        const player = gameState.players.find(p => p.id === msg.senderId);
         if (player && !player.ready) {
           player.ready = true;
           player.score += msg.points || 0;
@@ -526,6 +474,22 @@
 
     function handleGuestMessage(msg) {
       if (msg.type === 'STATE') {
+        const amIInList = msg.state.players.some(p => p.id === myId);
+        if (!amIInList) {
+          publishMsg({ type: 'JOIN', pseudo: myPseudo });
+          return;
+        }
+
+        if (!joinAckReceived) {
+          joinAckReceived = true;
+          $('header-room-badge').classList.remove('hidden');
+          $('header-room-badge').classList.add('flex');
+          $('header-room-code').textContent = roomCode;
+          $('lobby-code-display').textContent = roomCode;
+          $('guest-wait-msg').classList.remove('hidden');
+          setNetStatus('bg-emerald-400', 'Connecté au salon de l’hôte');
+        }
+
         const prevPhase = gameState.phase;
         const prevRound = gameState.currentRound;
         gameState = msg.state;
@@ -592,7 +556,6 @@
       };
     }
 
-    // Solveur simple du Compte est bon
     function solveCountdown(nums, target) {
       let bestDiff = Infinity;
       let bestExpr = '';
@@ -641,12 +604,10 @@
         const pages = data.query.pages;
         return !pages['-1'];
       } catch {
-        // Fallback si Wiktionnaire inaccessible
         return word.length >= 3;
       }
     }
 
-    // Démarrage par l'hôte
     $('btn-start-game').addEventListener('click', () => {
       if (!isHost) return;
       gameState.totalRounds = parseInt($('select-rounds').value, 10);
@@ -702,17 +663,13 @@
         gameState.timeLeft--;
         $('timer-display').textContent = gameState.timeLeft;
         broadcastState();
-        if (gameState.timeLeft <= 0) {
-          finishRoundHost();
-        }
+        if (gameState.timeLeft <= 0) finishRoundHost();
       }, 1000);
     }
 
     function checkAllPlayersReady() {
       if (!isHost) return;
-      if (gameState.players.every(p => p.ready)) {
-        finishRoundHost();
-      }
+      if (gameState.players.every(p => p.ready)) finishRoundHost();
     }
 
     function finishRoundHost() {
@@ -730,7 +687,7 @@
     }
 
     // =========================================================
-    // INTERFACE MANCHE LOCALE (LETTRES & CHIFFRES)
+    // INTERFACE MANCHE LOCALE
     // =========================================================
     function setupLocalRoundUI() {
       hasSubmittedRound = false;
@@ -1003,8 +960,8 @@
           renderLiveStatus();
           checkAllPlayersReady();
         }
-      } else if (hostConn && hostConn.open) {
-        hostConn.send({ type: 'SUBMIT_ROUND', points, detail });
+      } else {
+        publishMsg({ type: 'SUBMIT_ROUND', points, detail });
       }
     }
 
