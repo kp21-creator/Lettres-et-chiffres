@@ -3,18 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Le Mot & Le Compte — Édition Rouge</title>
+  <title>Le Mot & Le Compte — Multijoueur</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap');
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #fafaf9;
+      background: linear-gradient(145deg, #fef2f2 0%, #fff1f2 50%, #fef2f2 100%);
       color: #1c1917;
     }
     .font-mono-num {
       font-family: 'JetBrains Mono', monospace;
     }
+    /* Tuiles décoratives en arrière-plan */
+    .decor-tile {
+      position: absolute;
+      width: 44px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1.5px solid rgba(254, 202, 202, 0.75);
+      border-bottom-width: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: rgba(220, 38, 38, 0.24);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.04);
+      user-select: none;
+    }
+    .decor-tile span.decor-pt {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      font-size: 8px;
+      font-weight: 700;
+      color: rgba(220, 38, 38, 0.22);
+    }
+    /* Tuiles style Scrabble (identiques pour voyelles et consonnes) */
     .scrabble-tile {
       background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
       border: 2px solid #d6d3d1;
@@ -31,12 +58,6 @@
       transform: translateY(2px);
       border-bottom-width: 2px;
     }
-    .scrabble-vowel {
-      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
-      border-color: #f43f5e;
-      border-bottom-color: #be123c;
-      color: #9f1239;
-    }
     .scrabble-used {
       background: #f5f5f4 !important;
       border-color: #e7e5e4 !important;
@@ -45,6 +66,7 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+    /* Tuiles Chiffres */
     .num-tile {
       background: #ffffff;
       border: 2px solid #e7e5e4;
@@ -64,10 +86,13 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+
+  <!-- DÉCOR DE PETITES TUILES SCRABBLE EN ARRIÈRE-PLAN -->
+  <div id="bg-scrabble-decor" aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
 
   <!-- HEADER -->
-  <header class="bg-white border-b border-stone-200 sticky top-0 z-20">
+  <header class="bg-white/90 backdrop-blur-sm border-b border-red-100 sticky top-0 z-20">
     <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm tracking-tight">
@@ -75,7 +100,7 @@
         </div>
         <div>
           <h1 class="font-extrabold text-lg tracking-tight text-stone-900 leading-none">Le Mot & Le Compte</h1>
-          <span class="text-xs font-semibold text-red-600">Édition Rouge • Multijoueur</span>
+          <span class="text-xs font-semibold text-red-600">Multijoueur en direct</span>
         </div>
       </div>
 
@@ -88,19 +113,19 @@
   </header>
 
   <!-- CONTENU PRINCIPAL -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
+  <main class="relative z-10 flex-1 max-w-3xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
 
     <!-- ÉCRAN 1 : ACCUEIL -->
     <section id="screen-home" class="space-y-6 max-w-md mx-auto w-full">
       <div class="text-center space-y-2">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold uppercase tracking-wider">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-red-200 text-red-700 text-xs font-bold uppercase tracking-wider shadow-xs">
           Lettres & Chiffres en direct
         </div>
         <h2 class="text-3xl font-extrabold tracking-tight text-stone-900">Défie tes amis</h2>
-        <p class="text-sm text-stone-500">Enchaîne les tirages de lettres et de chiffres en simultané avec ton groupe.</p>
+        <p class="text-sm text-stone-600">Enchaîne les tirages de lettres et de chiffres en simultané avec ton groupe.</p>
       </div>
 
-      <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm space-y-5">
+      <div class="bg-white/95 backdrop-blur-xs border border-red-100 rounded-3xl p-6 shadow-sm space-y-5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Ton pseudo</label>
           <input id="input-pseudo" type="text" maxlength="16" placeholder="Entre ton pseudo..."
@@ -136,7 +161,7 @@
 
     <!-- ÉCRAN 2 : SALON D'ATTENTE -->
     <section id="screen-lobby" class="hidden space-y-5 max-w-lg mx-auto w-full">
-      <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm space-y-6">
+      <div class="bg-white/95 backdrop-blur-xs border border-red-100 rounded-3xl p-6 shadow-sm space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-5">
           <div>
             <span class="text-xs uppercase font-bold tracking-wider text-stone-400">Code d'invitation</span>
@@ -156,7 +181,7 @@
         </div>
 
         <!-- Paramètres Hôte -->
-        <div id="host-settings" class="hidden grid-cols-2 gap-3 bg-stone-50 p-4 rounded-2xl border border-stone-200/80">
+        <div id="host-settings" class="hidden grid-cols-2 gap-3 bg-red-50/50 p-4 rounded-2xl border border-red-100">
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Manches</label>
             <select id="select-rounds" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold text-stone-800 focus:outline-none focus:border-red-600">
@@ -197,7 +222,7 @@
 
     <!-- ÉCRAN 3 : PLATEAU DE JEU -->
     <section id="screen-game" class="hidden space-y-5">
-      <div class="bg-white border border-stone-200 rounded-2xl px-5 py-4 flex items-center justify-between shadow-sm">
+      <div class="bg-white/95 backdrop-blur-xs border border-red-100 rounded-2xl px-5 py-4 flex items-center justify-between shadow-sm">
         <div class="flex items-center gap-3">
           <span id="round-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-xl bg-red-600 text-white">
             Manche 1/6
@@ -211,17 +236,19 @@
       </div>
 
       <!-- ZONE LETTRES -->
-      <div id="zone-letters" class="hidden bg-white border border-stone-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+      <div id="zone-letters" class="hidden bg-white/95 backdrop-blur-xs border border-red-100 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-bold text-stone-500">Clique sur les tuiles ou utilise ton clavier</span>
-          <span class="inline-flex items-center gap-1.5 font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
-            Voyelles en rose = +2 pts bonus par voyelle
+          <span class="inline-flex items-center gap-1.5 font-semibold text-stone-600 bg-stone-100 px-2.5 py-1 rounded-lg">
+            <span>Voyelles</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span>
+            <span>= +2 pts bonus</span>
           </span>
         </div>
 
         <div id="letters-pool" class="flex flex-wrap justify-center gap-2.5 sm:gap-3"></div>
 
-        <div class="bg-stone-50 border-2 border-stone-200 rounded-2xl p-4 min-h-[84px] flex flex-col items-center justify-center">
+        <div class="bg-stone-50/90 border-2 border-stone-200 rounded-2xl p-4 min-h-[84px] flex flex-col items-center justify-center">
           <div id="word-built" class="flex flex-wrap justify-center gap-1.5 min-h-[44px] items-center"></div>
           <span id="word-bonus-preview" class="text-xs font-bold text-red-600 mt-2"></span>
         </div>
@@ -241,7 +268,7 @@
       </div>
 
       <!-- ZONE CHIFFRES -->
-      <div id="zone-numbers" class="hidden bg-white border border-stone-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+      <div id="zone-numbers" class="hidden bg-white/95 backdrop-blur-xs border border-red-100 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
         <div class="max-w-sm mx-auto bg-red-600 text-white rounded-2xl p-4 text-center shadow-md shadow-red-600/20">
           <span class="block text-[11px] font-extrabold uppercase tracking-widest text-red-100">Nombre à atteindre</span>
           <div id="target-number" class="text-5xl sm:text-6xl font-mono-num font-extrabold tracking-tight mt-0.5">000</div>
@@ -284,7 +311,7 @@
     </section>
 
     <!-- ÉCRAN 4 : RÉSULTAT DE MANCHE -->
-    <section id="screen-round-result" class="hidden max-w-xl mx-auto w-full bg-white border border-stone-200 rounded-3xl p-6 shadow-sm space-y-5">
+    <section id="screen-round-result" class="hidden max-w-xl mx-auto w-full bg-white/95 backdrop-blur-xs border border-red-100 rounded-3xl p-6 shadow-sm space-y-5">
       <div class="text-center border-b border-stone-100 pb-4">
         <span class="text-xs uppercase font-extrabold text-red-600 tracking-wider">Fin de la manche</span>
         <h3 id="result-round-summary" class="text-2xl font-extrabold text-stone-900 mt-1">Résultats</h3>
@@ -305,7 +332,7 @@
     </section>
 
     <!-- ÉCRAN 5 : PODIUM FINAL -->
-    <section id="screen-podium" class="hidden max-w-lg mx-auto w-full bg-white border border-stone-200 rounded-3xl p-7 text-center shadow-sm space-y-6">
+    <section id="screen-podium" class="hidden max-w-lg mx-auto w-full bg-white/95 backdrop-blur-xs border border-red-100 rounded-3xl p-7 text-center shadow-sm space-y-6">
       <div>
         <span class="text-xs uppercase font-extrabold tracking-widest text-red-600">Partie terminée</span>
         <h2 class="text-3xl font-extrabold text-stone-900 mt-1">Classement Final</h2>
@@ -325,1012 +352,21 @@
 
   <script>
     // =========================================================
-    // CLIENT MQTT 3.1.1 NATIF SUR WEBSOCKET (ZÉRO SCRIPT EXTERNE)
+    // GÉNÉRATION DU DÉCOR DE PETITES TUILES SCRABBLE EN FOND
     // =========================================================
-    const BROKERS = [
-      { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
-      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
-    ];
-    const TOPIC_PREFIX = 'lmc-kp21-native/room/';
-
-    class NativeMqttSocket {
-      constructor(url) {
-        this.url = url;
-        this.ws = null;
-        this.connected = false;
-        this.pingTimer = null;
-        this.onConnect = null;
-        this.onMessage = null;
-        this.onError = null;
-      }
-
-      static encodeLength(len) {
-        const bytes = [];
-        do {
-          let digit = len % 128;
-          len = Math.floor(len / 128);
-          if (len > 0) digit |= 0x80;
-          bytes.push(digit);
-        } while (len > 0);
-        return bytes;
-      }
-
-      static encodeStr(str) {
-        const utf8 = new TextEncoder().encode(str);
-        return [(utf8.length >> 8) & 0xff, utf8.length & 0xff, ...utf8];
-      }
-
-      static buildPacket(headerByte, payloadBytes) {
-        const rem = NativeMqttSocket.encodeLength(payloadBytes.length);
-        const out = new Uint8Array(1 + rem.length + payloadBytes.length);
-        out[0] = headerByte;
-        out.set(rem, 1);
-        out.set(payloadBytes, 1 + rem.length);
-        return out;
-      }
-
-      connect(clientId) {
-        this.ws = new WebSocket(this.url, 'mqtt');
-        this.ws.binaryType = 'arraybuffer';
-
-        this.ws.onopen = () => {
-          const varHeader = [0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3C];
-          const pkt = NativeMqttSocket.buildPacket(0x10, [...varHeader, ...NativeMqttSocket.encodeStr(clientId)]);
-          this.ws.send(pkt);
-        };
-
-        this.ws.onmessage = (ev) => {
-          const buf = new Uint8Array(ev.data);
-          let offset = 0;
-          while (offset < buf.length) {
-            const type = buf[offset] >> 4;
-            let multiplier = 1;
-            let remLen = 0;
-            let pos = offset + 1;
-            let digit = 0;
-            do {
-              if (pos >= buf.length) return;
-              digit = buf[pos++];
-              remLen += (digit & 127) * multiplier;
-              multiplier *= 128;
-            } while ((digit & 128) !== 0);
-
-            const packetEnd = pos + remLen;
-            if (packetEnd > buf.length) return;
-
-            if (type === 2) {
-              if (buf[pos + 1] === 0) {
-                this.connected = true;
-                this.pingTimer = setInterval(() => {
-                  if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-                    this.ws.send(new Uint8Array([0xC0, 0x00]));
-                  }
-                }, 25000);
-                if (this.onConnect) this.onConnect();
-              } else if (this.onError) {
-                this.onError();
-              }
-            } else if (type === 3) {
-              const qos = (buf[offset] >> 1) & 0x03;
-              const topicLen = (buf[pos] << 8) | buf[pos + 1];
-              let payloadStart = pos + 2 + topicLen;
-              if (qos > 0) payloadStart += 2;
-              const text = new TextDecoder().decode(buf.subarray(payloadStart, packetEnd));
-              if (this.onMessage) this.onMessage(text);
-            }
-            offset = packetEnd;
-          }
-        };
-
-        this.ws.onerror = () => {
-          if (this.onError) this.onError();
-        };
-
-        this.ws.onclose = () => {
-          this.connected = false;
-          clearInterval(this.pingTimer);
-        };
-      }
-
-      subscribe(topic) {
-        if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
-        const pkt = NativeMqttSocket.buildPacket(0x82, [0x00, 0x01, ...NativeMqttSocket.encodeStr(topic), 0x00]);
-        this.ws.send(pkt);
-      }
-
-      publish(topic, text) {
-        if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
-        const payload = new TextEncoder().encode(text);
-        const pkt = NativeMqttSocket.buildPacket(0x30, [...NativeMqttSocket.encodeStr(topic), ...payload]);
-        this.ws.send(pkt);
-      }
-
-      close() {
-        clearInterval(this.pingTimer);
-        this.connected = false;
-        if (this.ws) {
-          try { this.ws.close(); } catch {}
-        }
-      }
-    }
-
-    let client = null;
-    let activeBrokerName = '';
-    let isHost = false;
-    const myId = 'u_' + Math.random().toString(36).slice(2, 10);
-    let myPseudo = '';
-    let roomCode = '';
-    let hostSyncInterval = null;
-    let joinAckReceived = false;
-
-    let gameState = {
-      players: [],
-      totalRounds: 6,
-      roundTime: 45,
-      currentRound: 0,
-      roundType: 'letters',
-      letters: [],
-      numbers: [],
-      target: 0,
-      timeLeft: 45,
-      phase: 'lobby'
-    };
-
-    let timerInterval = null;
-    let selectedLetterIndices = [];
-    let hasSubmittedRound = false;
-    let numTiles = [];
-    let selectedTileId = null;
-    let selectedOp = null;
-    let calcHistory = [];
-
-    const $ = id => document.getElementById(id);
-    const VOWEL_SET = new Set(['A', 'E', 'I', 'O', 'U', 'Y']);
-
-    function showScreen(name) {
-      ['home', 'lobby', 'game', 'round-result', 'podium'].forEach(s => {
-        $('screen-' + s).classList.toggle('hidden', s !== name);
-      });
-    }
-
-    function setHomeStatus(mainText, subText = '') {
-      $('home-status-box').classList.remove('hidden');
-      $('home-status').textContent = mainText;
-      $('home-substatus').textContent = subText;
-    }
-
-    function setNetStatus(color, text) {
-      $('net-dot').className = `w-2.5 h-2.5 rounded-full ${color}`;
-      if ($('lobby-net-info')) $('lobby-net-info').textContent = text;
-    }
-
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let res = '';
-      for (let i = 0; i < 5; i++) res += chars[Math.floor(Math.random() * chars.length)];
-      return res;
-    }
-
-    function getCleanInviteUrl(code) {
-      return `${window.location.origin}${window.location.pathname}?room=${code}`;
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      const r = params.get('room');
-      if (r) $('input-room-code').value = r.toUpperCase().trim();
-      const savedName = localStorage.getItem('lmc_pseudo');
-      if (savedName) $('input-pseudo').value = savedName;
-    });
-
-    function roomTopic(code) {
-      return TOPIC_PREFIX + code;
-    }
-
-    function publishMsg(obj) {
-      if (client && client.connected && roomCode) {
-        client.publish(roomTopic(roomCode), JSON.stringify({ ...obj, senderId: myId }));
-      }
-    }
-
-    function connectFastestBroker(onConnected) {
-      setHomeStatus('Connexion au salon en cours...', 'Recherche du serveur le plus rapide');
-
-      if (client) {
-        client.close();
-        client = null;
-      }
-
-      let winnerFound = false;
-      let failedCount = 0;
-      const poolSockets = [];
-
-      const globalTimeout = setTimeout(() => {
-        if (!winnerFound) {
-          poolSockets.forEach(s => s.close());
-          setHomeStatus('Serveurs injoignables', 'Vérifie ta connexion Internet ou désactive ton VPN.');
-        }
-      }, 8000);
-
-      BROKERS.forEach(broker => {
-        const sock = new NativeMqttSocket(broker.url);
-        poolSockets.push(sock);
-
-        sock.onConnect = () => {
-          if (winnerFound) {
-            sock.close();
-            return;
-          }
-          winnerFound = true;
-          clearTimeout(globalTimeout);
-          client = sock;
-          activeBrokerName = broker.name;
-
-          poolSockets.forEach(other => {
-            if (other !== sock) other.close();
-          });
-
-          client.subscribe(roomTopic(roomCode));
-          client.onMessage = (text) => {
-            let msg;
-            try { msg = JSON.parse(text); } catch { return; }
-            if (msg.senderId === myId) return;
-            if (isHost) handleHostMessage(msg);
-            else handleGuestMessage(msg);
-          };
-
-          onConnected();
-        };
-
-        sock.onError = () => {
-          failedCount++;
-          if (!winnerFound && failedCount >= BROKERS.length) {
-            clearTimeout(globalTimeout);
-            setHomeStatus('Connexion WebSocket bloquée', 'Ton réseau bloque les WebSockets externes.');
-          }
-        };
-
-        try {
-          sock.connect('lmc_' + myId + '_' + Math.floor(Math.random() * 100000));
-        } catch {
-          failedCount++;
-        }
-      });
-    }
-
-    // =========================================================
-    // CRÉER / REJOINDRE UN SALON
-    // =========================================================
-    $('btn-create-room').addEventListener('click', () => {
-      const pseudo = $('input-pseudo').value.trim() || 'Hôte';
-      localStorage.setItem('lmc_pseudo', pseudo);
-      myPseudo = pseudo;
-      isHost = true;
-      roomCode = generateRoomCode();
-
-      connectFastestBroker(() => {
-        gameState.players = [{ id: myId, pseudo: myPseudo, score: 0, isHost: true, ready: false, lastResult: null }];
-        $('header-room-badge').classList.remove('hidden');
-        $('header-room-badge').classList.add('flex');
-        $('header-room-code').textContent = roomCode;
-        $('lobby-code-display').textContent = roomCode;
-        $('host-settings').classList.remove('hidden');
-        $('host-settings').classList.add('grid');
-        $('host-start-wrap').classList.remove('hidden');
-        setNetStatus('bg-emerald-500', `Salon en ligne (${activeBrokerName})`);
-        renderLobby();
-        showScreen('lobby');
-        broadcastState();
-
-        clearInterval(hostSyncInterval);
-        hostSyncInterval = setInterval(() => {
-          if (gameState.phase === 'lobby') broadcastState();
-        }, 2000);
-      });
-    });
-
-    $('btn-join-room').addEventListener('click', () => {
-      const pseudo = $('input-pseudo').value.trim() || 'Joueur';
-      const code = $('input-room-code').value.trim().toUpperCase();
-      if (code.length < 4) {
-        setHomeStatus('Entre un code de salon valide.');
-        return;
-      }
-      localStorage.setItem('lmc_pseudo', pseudo);
-      myPseudo = pseudo;
-      isHost = false;
-      roomCode = code;
-      joinAckReceived = false;
-
-      connectFastestBroker(() => {
-        setHomeStatus(`Connecté (${activeBrokerName})`, `Recherche du salon ${roomCode}...`);
-        publishMsg({ type: 'JOIN', pseudo: myPseudo });
-
-        const retryJoin = setInterval(() => {
-          if (joinAckReceived) clearInterval(retryJoin);
-          else publishMsg({ type: 'JOIN', pseudo: myPseudo });
-        }, 1000);
-
-        setTimeout(() => {
-          clearInterval(retryJoin);
-          if (!joinAckReceived) {
-            setHomeStatus(`Aucun salon actif sur ${roomCode}`, `Vérifie que l'hôte a bien sa page ouverte.`);
-          }
-        }, 8000);
-      });
-    });
-
-    $('btn-copy-link').addEventListener('click', () => {
-      navigator.clipboard.writeText(getCleanInviteUrl(roomCode));
-      $('btn-copy-link').textContent = 'Lien copié !';
-      setTimeout(() => $('btn-copy-link').textContent = 'Copier le lien', 2000);
-    });
-
-    $('btn-copy-code').addEventListener('click', () => {
-      navigator.clipboard.writeText(roomCode);
-      $('btn-copy-code').textContent = 'Copié !';
-      setTimeout(() => $('btn-copy-code').textContent = 'Copier le code', 2000);
-    });
-
-    // =========================================================
-    // SYNCHRONISATION HÔTE <-> INVITÉS
-    // =========================================================
-    function broadcastState() {
-      if (!isHost) return;
-      publishMsg({ type: 'STATE', state: gameState });
-    }
-
-    function handleHostMessage(msg) {
-      if (msg.type === 'JOIN') {
-        const exists = gameState.players.find(p => p.id === msg.senderId);
-        if (!exists) {
-          gameState.players.push({
-            id: msg.senderId,
-            pseudo: String(msg.pseudo || 'Invité').slice(0, 16),
-            score: 0,
-            isHost: false,
-            ready: false,
-            lastResult: null
-          });
-          setNetStatus('bg-emerald-500', `${gameState.players.length} joueur(s) connecté(s)`);
-          renderLobby();
-        }
-        broadcastState();
-      } else if (msg.type === 'SUBMIT_ROUND') {
-        const player = gameState.players.find(p => p.id === msg.senderId);
-        if (player && !player.ready) {
-          player.ready = true;
-          player.score += msg.points || 0;
-          player.lastResult = msg.detail || '';
-          broadcastState();
-          renderLiveStatus();
-          checkAllPlayersReady();
-        }
-      }
-    }
-
-    function handleGuestMessage(msg) {
-      if (msg.type === 'STATE') {
-        const amIInList = msg.state.players.some(p => p.id === myId);
-        if (!amIInList) {
-          publishMsg({ type: 'JOIN', pseudo: myPseudo });
-          return;
-        }
-
-        if (!joinAckReceived) {
-          joinAckReceived = true;
-          $('header-room-badge').classList.remove('hidden');
-          $('header-room-badge').classList.add('flex');
-          $('header-room-code').textContent = roomCode;
-          $('lobby-code-display').textContent = roomCode;
-          $('guest-wait-msg').classList.remove('hidden');
-          setNetStatus('bg-emerald-500', 'Connecté au salon');
-        }
-
-        const prevPhase = gameState.phase;
-        const prevRound = gameState.currentRound;
-        gameState = msg.state;
-
-        if (gameState.phase === 'lobby') {
-          renderLobby();
-          showScreen('lobby');
-        } else if (gameState.phase === 'playing') {
-          if (prevPhase !== 'playing' || prevRound !== gameState.currentRound) {
-            setupLocalRoundUI();
-          }
-          $('timer-display').textContent = gameState.timeLeft;
-          renderLiveStatus();
-          showScreen('game');
-        } else if (gameState.phase === 'round-result') {
-          renderRoundResult();
-          showScreen('round-result');
-        } else if (gameState.phase === 'podium') {
-          renderPodium();
-          showScreen('podium');
-        }
-      }
-    }
-
-    function renderLobby() {
-      $('player-count').textContent = gameState.players.length;
-      const list = $('lobby-players-list');
-      list.innerHTML = '';
-      gameState.players.forEach(p => {
-        const li = document.createElement('li');
-        li.className = 'flex items-center justify-between bg-stone-50 border border-stone-200 px-4 py-3 rounded-2xl';
-        const left = document.createElement('span');
-        left.className = 'font-bold text-sm text-stone-900';
-        left.textContent = p.pseudo;
-        const badge = document.createElement('span');
-        badge.className = p.isHost
-          ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-red-100 text-red-700'
-          : 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-stone-200 text-stone-700';
-        badge.textContent = p.isHost ? 'Hôte' : 'Prêt';
-        li.append(left, badge);
-        list.appendChild(li);
-      });
-    }
-
-    // =========================================================
-    // LOGIQUE DU JEU
-    // =========================================================
-    const VOWELS = 'AAAAAEEEEEEEIIIIIOOOOOUUUY';
-    const CONSONANTS = 'BBCCDDDFFGGHHJKLLLLMMMNNNNNPPQRRRRRSSSSSSTTTTTTVWXZ';
-
-    function drawLetters() {
-      const arr = [];
-      for (let i = 0; i < 4; i++) arr.push(VOWELS[Math.floor(Math.random() * VOWELS.length)]);
-      for (let i = 0; i < 6; i++) arr.push(CONSONANTS[Math.floor(Math.random() * CONSONANTS.length)]);
-      return arr.sort(() => Math.random() - 0.5);
-    }
-
-    function drawNumbers() {
-      const pool = [1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,25,50,75,100];
-      pool.sort(() => Math.random() - 0.5);
-      return {
-        numbers: pool.slice(0, 6),
-        target: Math.floor(Math.random() * 899) + 101
-      };
-    }
-
-    function solveCountdown(nums, target) {
-      let bestDiff = Infinity;
-      let bestExpr = '';
-
-      function search(items) {
-        for (const it of items) {
-          const diff = Math.abs(it.val - target);
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            bestExpr = it.expr;
-          }
-          if (bestDiff === 0) return;
-        }
-        if (items.length <= 1 || bestDiff === 0) return;
-
-        for (let i = 0; i < items.length; i++) {
-          for (let j = i + 1; j < items.length; j++) {
-            const a = items[i], b = items[j];
-            const rest = items.filter((_, idx) => idx !== i && idx !== j);
-            const candidates = [
-              { val: a.val + b.val, expr: `(${a.expr} + ${b.expr})` },
-              { val: a.val * b.val, expr: `(${a.expr} × ${b.expr})` }
-            ];
-            if (a.val > b.val) candidates.push({ val: a.val - b.val, expr: `(${a.expr} - ${b.expr})` });
-            if (b.val > a.val) candidates.push({ val: b.val - a.val, expr: `(${b.expr} - ${a.expr})` });
-            if (b.val !== 0 && a.val % b.val === 0) candidates.push({ val: a.val / b.val, expr: `(${a.expr} ÷ ${b.expr})` });
-            if (a.val !== 0 && b.val % a.val === 0) candidates.push({ val: b.val / a.val, expr: `(${b.expr} ÷ ${a.expr})` });
-
-            for (const c of candidates) {
-              search([...rest, c]);
-              if (bestDiff === 0) return;
-            }
-          }
-        }
-      }
-
-      search(nums.map(n => ({ val: n, expr: String(n) })));
-      return { diff: bestDiff, expr: bestExpr };
-    }
-
-    async function checkFrenchWord(word) {
-      if (word.length < 2) return false;
-      try {
-        const res = await fetch(`https://fr.wiktionary.org/w/api.php?action=query&titles=${encodeURIComponent(word.toLowerCase())}&format=json&origin=*`);
-        const data = await res.json();
-        const pages = data.query.pages;
-        return !pages['-1'];
-      } catch {
-        return word.length >= 3;
-      }
-    }
-
-    $('btn-start-game').addEventListener('click', () => {
-      if (!isHost) return;
-      gameState.totalRounds = parseInt($('select-rounds').value, 10);
-      gameState.roundTime = parseInt($('select-time').value, 10);
-      gameState.currentRound = 0;
-      gameState.players.forEach(p => { p.score = 0; p.ready = false; p.lastResult = null; });
-      startNextRound();
-    });
-
-    $('btn-next-round').addEventListener('click', () => {
-      if (!isHost) return;
-      if (gameState.currentRound >= gameState.totalRounds) {
-        gameState.phase = 'podium';
-        broadcastState();
-        renderPodium();
-        showScreen('podium');
-      } else {
-        startNextRound();
-      }
-    });
-
-    $('btn-restart-game').addEventListener('click', () => {
-      if (!isHost) return;
-      gameState.phase = 'lobby';
-      gameState.currentRound = 0;
-      gameState.players.forEach(p => { p.score = 0; p.ready = false; p.lastResult = null; });
-      broadcastState();
-      renderLobby();
-      showScreen('lobby');
-    });
-
-    function startNextRound() {
-      gameState.currentRound++;
-      gameState.roundType = (gameState.currentRound % 2 === 1) ? 'letters' : 'numbers';
-      gameState.timeLeft = gameState.roundTime;
-      gameState.phase = 'playing';
-      gameState.players.forEach(p => { p.ready = false; p.lastResult = null; });
-
-      if (gameState.roundType === 'letters') {
-        gameState.letters = drawLetters();
-      } else {
-        const draw = drawNumbers();
-        gameState.numbers = draw.numbers;
-        gameState.target = draw.target;
-      }
-
-      broadcastState();
-      setupLocalRoundUI();
-      showScreen('game');
-
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        gameState.timeLeft--;
-        $('timer-display').textContent = gameState.timeLeft;
-        broadcastState();
-        if (gameState.timeLeft <= 0) finishRoundHost();
-      }, 1000);
-    }
-
-    function checkAllPlayersReady() {
-      if (!isHost) return;
-      if (gameState.players.every(p => p.ready)) finishRoundHost();
-    }
-
-    function finishRoundHost() {
-      clearInterval(timerInterval);
-      gameState.players.forEach(p => {
-        if (!p.ready) {
-          p.ready = true;
-          p.lastResult = 'Temps écoulé (0 pt)';
-        }
-      });
-      gameState.phase = 'round-result';
-      broadcastState();
-      renderRoundResult();
-      showScreen('round-result');
-    }
-
-    // =========================================================
-    // INTERFACE MANCHE LOCALE
-    // =========================================================
-    function setupLocalRoundUI() {
-      hasSubmittedRound = false;
-      $('round-badge').textContent = `Manche ${gameState.currentRound}/${gameState.totalRounds}`;
-      $('timer-display').textContent = gameState.timeLeft;
-      renderLiveStatus();
-
-      if (gameState.roundType === 'letters') {
-        $('round-title').textContent = 'Le Mot le plus long';
-        $('zone-letters').classList.remove('hidden');
-        $('zone-numbers').classList.add('hidden');
-        selectedLetterIndices = [];
-        $('word-feedback').textContent = '';
-        $('btn-word-submit').disabled = false;
-        renderLettersPool();
-      } else {
-        $('round-title').textContent = 'Le Compte est bon';
-        $('zone-numbers').classList.remove('hidden');
-        $('zone-letters').classList.add('hidden');
-        $('target-number').textContent = gameState.target;
-        $('num-feedback').textContent = '';
-        $('btn-num-submit').disabled = false;
-        numTiles = gameState.numbers.map((val, idx) => ({ id: idx, val, used: false }));
-        selectedTileId = null;
-        selectedOp = null;
-        calcHistory = [];
-        renderNumbersBoard();
-      }
-    }
-
-    function renderLiveStatus() {
-      const bar = $('live-status-bar');
-      bar.innerHTML = '';
-      gameState.players.forEach(p => {
-        const chip = document.createElement('span');
-        chip.className = p.ready
-          ? 'text-xs font-bold px-3.5 py-1.5 rounded-full bg-red-600 text-white shadow-sm'
-          : 'text-xs font-bold px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-stone-500';
-        chip.textContent = `${p.pseudo} • ${p.ready ? 'Validé' : 'En cours...'}`;
-        bar.appendChild(chip);
-      });
-    }
-
-    function computeWordScore(word) {
-      const upper = word.toUpperCase();
-      let vowelCount = 0;
-      for (const ch of upper) {
-        if (VOWEL_SET.has(ch)) vowelCount++;
-      }
-      const base = upper.length === 10 ? 18 : upper.length;
-      const vowelBonus = vowelCount * 2;
-      return { total: base + vowelBonus, vowelCount, vowelBonus };
-    }
-
-    function renderLettersPool() {
-      const pool = $('letters-pool');
-      pool.innerHTML = '';
-      gameState.letters.forEach((char, idx) => {
-        const used = selectedLetterIndices.includes(idx);
-        const isVowel = VOWEL_SET.has(char);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-
-        let cls = 'scrabble-tile relative w-14 h-16 sm:w-16 sm:h-20 rounded-2xl font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-sm ';
-        if (used) cls += 'scrabble-used';
-        else if (isVowel) cls += 'scrabble-vowel';
-        btn.className = cls;
-        btn.disabled = used || hasSubmittedRound;
-
-        const letterSpan = document.createElement('span');
-        letterSpan.textContent = char;
-        btn.appendChild(letterSpan);
-
-        const ptSpan = document.createElement('span');
-        ptSpan.className = `absolute bottom-1 right-1.5 text-[10px] font-extrabold ${
-          used ? 'text-stone-400' : isVowel ? 'text-rose-600' : 'text-stone-400'
-        }`;
-        ptSpan.textContent = isVowel ? '+2' : '1';
-        btn.appendChild(ptSpan);
-
-        btn.addEventListener('click', () => {
-          if (!used && !hasSubmittedRound) {
-            selectedLetterIndices.push(idx);
-            renderLettersPool();
-          }
-        });
-        pool.appendChild(btn);
-      });
-
-      const builtWrap = $('word-built');
-      builtWrap.innerHTML = '';
-      const chars = selectedLetterIndices.map(i => gameState.letters[i]);
-      if (chars.length === 0) {
-        builtWrap.innerHTML = '<span class="text-sm font-semibold text-stone-400">Ton mot apparaîtra ici...</span>';
-        $('word-bonus-preview').textContent = '';
-      } else {
-        chars.forEach(ch => {
-          const isV = VOWEL_SET.has(ch);
-          const mini = document.createElement('span');
-          mini.className = `w-9 h-10 sm:w-10 sm:h-11 rounded-xl font-extrabold text-lg sm:text-xl flex items-center justify-center border-2 ${
-            isV
-              ? 'bg-rose-100 border-rose-400 text-rose-800'
-              : 'bg-amber-50 border-stone-300 text-stone-900'
-          }`;
-          mini.textContent = ch;
-          builtWrap.appendChild(mini);
-        });
-        const info = computeWordScore(chars.join(''));
-        $('word-bonus-preview').textContent = `${chars.length} lettres • ${info.vowelCount} voyelle(s) (+${info.vowelBonus} pts) = ${info.total} pts potentiels`;
-      }
-    }
-
-    $('btn-word-backspace').addEventListener('click', () => {
-      if (hasSubmittedRound) return;
-      selectedLetterIndices.pop();
-      renderLettersPool();
-    });
-
-    $('btn-word-clear').addEventListener('click', () => {
-      if (hasSubmittedRound) return;
-      selectedLetterIndices = [];
-      renderLettersPool();
-    });
-
-    window.addEventListener('keydown', e => {
-      if (gameState.phase !== 'playing' || gameState.roundType !== 'letters' || hasSubmittedRound) return;
-      if (document.activeElement.tagName === 'INPUT') return;
-      const key = e.key.toUpperCase();
-      if (key === 'BACKSPACE') {
-        selectedLetterIndices.pop();
-        renderLettersPool();
-      } else if (key === 'ENTER') {
-        $('btn-word-submit').click();
-      } else if (/^[A-Z]$/.test(key)) {
-        const freeIdx = gameState.letters.findIndex((ch, i) => ch === key && !selectedLetterIndices.includes(i));
-        if (freeIdx !== -1) {
-          selectedLetterIndices.push(freeIdx);
-          renderLettersPool();
-        }
-      }
-    });
-
-    $('btn-word-submit').addEventListener('click', async () => {
-      if (hasSubmittedRound) return;
-      const word = selectedLetterIndices.map(i => gameState.letters[i]).join('');
-      if (word.length < 2) {
-        $('word-feedback').textContent = 'Forme un mot d’au moins 2 lettres.';
-        $('word-feedback').className = 'text-center text-xs font-bold text-red-600';
-        return;
-      }
-      $('btn-word-submit').disabled = true;
-      $('word-feedback').textContent = 'Vérification dans le dictionnaire...';
-      $('word-feedback').className = 'text-center text-xs font-bold text-stone-500';
-
-      const valid = await checkFrenchWord(word);
-      hasSubmittedRound = true;
-      const scoreInfo = computeWordScore(word);
-      const pts = valid ? scoreInfo.total : 0;
-      const detail = valid ? `${word} (+${pts} pts)` : `${word} (Refusé : 0 pt)`;
-
-      $('word-feedback').textContent = valid
-        ? `Mot validé : ${word} (+${pts} pts) ! En attente des autres joueurs...`
-        : `« ${word} » n'est pas reconnu dans le dictionnaire (0 pt).`;
-      $('word-feedback').className = valid
-        ? 'text-center text-xs font-extrabold text-emerald-600'
-        : 'text-center text-xs font-extrabold text-red-600';
-
-      submitRoundScore(pts, detail);
-    });
-
-    function getBestNumberFromTiles() {
-      let best = null;
-      let minDiff = Infinity;
-      numTiles.forEach(t => {
-        const d = Math.abs(t.val - gameState.target);
-        if (d < minDiff) {
-          minDiff = d;
-          best = t.val;
-        }
-      });
-      return best;
-    }
-
-    function renderNumbersBoard() {
-      const pool = $('numbers-pool');
-      pool.innerHTML = '';
-      numTiles.forEach(tile => {
-        if (tile.used) return;
-        const isSel = tile.id === selectedTileId;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `num-tile px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl font-mono-num font-extrabold text-2xl sm:text-3xl shadow-sm ${
-          isSel ? 'num-tile-selected' : 'text-stone-900'
-        }`;
-        btn.textContent = tile.val;
-        btn.disabled = hasSubmittedRound;
-        btn.addEventListener('click', () => handleTileClick(tile));
-        pool.appendChild(btn);
-      });
-
-      document.querySelectorAll('.op-btn').forEach(btn => {
-        const op = btn.dataset.op;
-        if (selectedOp === op) {
-          btn.classList.add('bg-red-600', 'text-white', 'border-red-700');
-          btn.classList.remove('bg-stone-100', 'text-stone-800');
-        } else {
-          btn.classList.remove('bg-red-600', 'text-white', 'border-red-700');
-          btn.classList.add('bg-stone-100', 'text-stone-800');
-        }
-      });
-
-      const list = $('calc-steps-list');
-      list.innerHTML = '';
-      calcHistory.forEach(step => {
-        const li = document.createElement('li');
-        const sym = step.op === '*' ? '×' : step.op === '/' ? '÷' : step.op;
-        li.textContent = `${step.a} ${sym} ${step.b} = ${step.res}`;
-        list.appendChild(li);
-      });
-
-      const answerBox = $('current-answer-box');
-      if (calcHistory.length > 0) {
-        const lastRes = calcHistory[calcHistory.length - 1].res;
-        answerBox.textContent = lastRes;
-        answerBox.className = lastRes === gameState.target
-          ? 'text-4xl sm:text-5xl font-mono-num font-extrabold text-emerald-600 min-h-[42px] flex items-center justify-center'
-          : 'text-3xl sm:text-4xl font-mono-num font-extrabold text-red-600 min-h-[42px] flex items-center justify-center';
-      } else if (selectedTileId !== null) {
-        const sel = numTiles.find(t => t.id === selectedTileId);
-        answerBox.textContent = sel ? sel.val : '—';
-        answerBox.className = 'text-3xl sm:text-4xl font-mono-num font-extrabold text-stone-800 min-h-[42px] flex items-center justify-center';
-      } else {
-        answerBox.textContent = '—';
-        answerBox.className = 'text-3xl sm:text-4xl font-mono-num font-extrabold text-stone-400 min-h-[42px] flex items-center justify-center';
-      }
-    }
-
-    document.querySelectorAll('.op-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (hasSubmittedRound || selectedTileId === null) return;
-        selectedOp = btn.dataset.op;
-        renderNumbersBoard();
-      });
-    });
-
-    function handleTileClick(tile) {
-      if (hasSubmittedRound) return;
-      if (selectedTileId === null) {
-        selectedTileId = tile.id;
-      } else if (selectedTileId === tile.id) {
-        selectedTileId = null;
-        selectedOp = null;
-      } else if (selectedOp) {
-        const tileA = numTiles.find(t => t.id === selectedTileId);
-        const tileB = tile;
-        let res = null;
-        if (selectedOp === '+') res = tileA.val + tileB.val;
-        if (selectedOp === '-') {
-          if (tileA.val <= tileB.val) return;
-          res = tileA.val - tileB.val;
-        }
-        if (selectedOp === '*') res = tileA.val * tileB.val;
-        if (selectedOp === '/') {
-          if (tileB.val === 0 || tileA.val % tileB.val !== 0) return;
-          res = tileA.val / tileB.val;
-        }
-
-        tileA.used = true;
-        tileB.used = true;
-        const newTile = { id: Date.now() + Math.random(), val: res, used: false };
-        numTiles.push(newTile);
-        calcHistory.push({ a: tileA.val, op: selectedOp, b: tileB.val, res, tileA, tileB, newTile });
-        selectedTileId = newTile.id;
-        selectedOp = null;
-      } else {
-        selectedTileId = tile.id;
-      }
-      renderNumbersBoard();
-    }
-
-    $('btn-num-undo').addEventListener('click', () => {
-      if (hasSubmittedRound || calcHistory.length === 0) return;
-      const last = calcHistory.pop();
-      last.tileA.used = false;
-      last.tileB.used = false;
-      numTiles = numTiles.filter(t => t.id !== last.newTile.id);
-      selectedTileId = null;
-      selectedOp = null;
-      renderNumbersBoard();
-    });
-
-    $('btn-num-reset').addEventListener('click', () => {
-      if (hasSubmittedRound) return;
-      numTiles = gameState.numbers.map((val, idx) => ({ id: idx, val, used: false }));
-      selectedTileId = null;
-      selectedOp = null;
-      calcHistory = [];
-      renderNumbersBoard();
-    });
-
-    $('btn-num-submit').addEventListener('click', () => {
-      if (hasSubmittedRound) return;
-      hasSubmittedRound = true;
-      $('btn-num-submit').disabled = true;
-
-      const best = getBestNumberFromTiles();
-      const diff = Math.abs(best - gameState.target);
-      let pts = 0;
-      if (diff === 0) pts = 10;
-      else if (diff <= 5) pts = 7;
-      else if (diff <= 10) pts = 5;
-      else if (diff <= 25) pts = 3;
-
-      const detail = diff === 0
-        ? `Compte exact : ${best} (+10 pts)`
-        : `Résultat : ${best} (+${pts} pts)`;
-
-      $('num-feedback').textContent = `Réponse enregistrée : ${best} (+${pts} pts). En attente des autres...`;
-      $('num-feedback').className = 'text-center text-xs font-extrabold text-emerald-600';
-
-      submitRoundScore(pts, detail);
-    });
-
-    function submitRoundScore(points, detail) {
-      if (isHost) {
-        const me = gameState.players.find(p => p.id === myId);
-        if (me && !me.ready) {
-          me.ready = true;
-          me.score += points;
-          me.lastResult = detail;
-          broadcastState();
-          renderLiveStatus();
-          checkAllPlayersReady();
-        }
-      } else {
-        publishMsg({ type: 'SUBMIT_ROUND', points, detail });
-      }
-    }
-
-    function renderRoundResult() {
-      $('result-round-summary').textContent = `Manche ${gameState.currentRound}/${gameState.totalRounds} terminée`;
-
-      if (gameState.roundType === 'numbers') {
-        const sol = solveCountdown(gameState.numbers, gameState.target);
-        $('optimal-solution-box').textContent = sol.diff === 0
-          ? `Solution possible : ${sol.expr} = ${gameState.target}`
-          : `Meilleur calcul possible : ${sol.expr}`;
-        $('optimal-solution-box').classList.remove('hidden');
-      } else {
-        $('optimal-solution-box').textContent = `Tirage : ${gameState.letters.join(' • ')}`;
-        $('optimal-solution-box').classList.remove('hidden');
-      }
-
-      const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
-      const list = $('round-scores-list');
-      list.innerHTML = '';
-      sorted.forEach(p => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-stone-50 border border-stone-200 px-4 py-3.5 rounded-2xl';
-        row.innerHTML = `
-          <div>
-            <div class="font-extrabold text-sm text-stone-900"></div>
-            <div class="text-xs font-medium text-stone-500"></div>
-          </div>
-          <div class="font-mono-num font-extrabold text-lg text-red-600">${p.score} pts</div>
-        `;
-        row.querySelector('div > div:first-child').textContent = p.pseudo;
-        row.querySelector('div > div:last-child').textContent = p.lastResult || '0 pt';
-        list.appendChild(row);
-      });
-
-      if (isHost) {
-        $('host-next-wrap').classList.remove('hidden');
-        $('guest-next-msg').classList.add('hidden');
-        $('btn-next-round').textContent = gameState.currentRound >= gameState.totalRounds
-          ? 'Voir le podium final'
-          : 'Manche suivante';
-      } else {
-        $('host-next-wrap').classList.add('hidden');
-        $('guest-next-msg').classList.remove('hidden');
-      }
-    }
-
-    function renderPodium() {
-      const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
-      const list = $('podium-list');
-      list.innerHTML = '';
-      sorted.forEach((p, idx) => {
-        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-        const row = document.createElement('div');
-        row.className = `flex items-center justify-between px-4 py-4 rounded-2xl border-2 ${
-          idx === 0 ? 'bg-red-50 border-red-300' : 'bg-stone-50 border-stone-200'
-        }`;
-        row.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="text-xl">${medal}</span>
-            <span class="font-extrabold text-base text-stone-900"></span>
-          </div>
-          <span class="font-mono-num font-extrabold text-lg text-red-600">${p.score} pts</span>
-        `;
-        row.querySelector('span:last-child').textContent = p.pseudo;
-        list.appendChild(row);
-      });
-
-      $('host-restart-wrap').classList.toggle('hidden', !isHost);
-    }
-  </script>
-</body>
-</html>
+    function initScrabbleBackground() {
+      const container = document.getElementById('bg-scrabble-decor');
+      if (!container) return;
+      const items = [
+        { l: 'M', p: 2, top: '8%', left: '5%', rot: -12 },
+        { l: 'O', p: 1, top: '16%', left: '14%', rot: 8 },
+        { l: 'T', p: 1, top: '28%', left: '4%', rot: -6 },
+        { l: 'S', p: 1, top: '42%', left: '11%', rot: 14 },
+        { l: 'C', p: 3, top: '58%', left: '5%', rot: -15 },
+        { l: 'H', p: 4, top: '72%', left: '13%', rot: 9 },
+        { l: 'I', p: 1, top: '85%', left: '6%', rot: -8 },
+        { l: 'F', p: 4, top: '10%', left: '88%', rot: 11 },
+        { l: 'R', p: 1, top: '22%', left: '80%', rot: -9 },
+        { l: 'E', p: 1, top: '35%', left: '91%', rot: 7 },
+        { l: 'L', p: 1, top: '50%', left: '83%', rot: -13 },
+        { l: 'U', p: 1, top:
