@@ -88,7 +88,6 @@
       color: #ffffff !important;
       transform: translateY(-2px);
     }
-    /* Accordéons fluides */
     details > summary {
       list-style: none;
     }
@@ -140,6 +139,10 @@
       </div>
 
       <div class="bg-white/95 backdrop-blur-xs border border-rose-950/10 rounded-3xl p-6 shadow-sm space-y-5">
+        <div id="invite-banner" class="hidden bg-rose-950/5 border border-rose-900/20 rounded-2xl px-4 py-2.5 text-center">
+          <p class="text-xs font-bold text-rose-900">Invitation détectée • Entre ton pseudo puis clique sur Rejoindre</p>
+        </div>
+
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Ton pseudo</label>
           <input id="input-pseudo" type="text" maxlength="16" placeholder="Entre ton pseudo..."
@@ -158,7 +161,7 @@
         </div>
 
         <div class="flex gap-2">
-          <input id="input-room-code" type="text" maxlength="6" placeholder="CODE"
+          <input id="input-room-code" type="text" maxlength="8" placeholder="CODE"
             class="flex-1 bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-3 text-sm font-mono-num font-bold uppercase tracking-widest text-center text-stone-900 focus:outline-none focus:border-rose-900 focus:bg-white transition" />
           <button id="btn-join-room" type="button"
             class="px-6 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-sm transition cursor-pointer">
@@ -180,7 +183,7 @@
           <div>
             <span class="text-xs uppercase font-bold tracking-wider text-stone-400">Code d'invitation</span>
             <div id="lobby-code-display" class="text-4xl font-mono-num font-extrabold tracking-widest text-rose-900 mt-0.5">-----</div>
-            <p id="lobby-net-info" class="text-xs font-medium text-stone-500 mt-1">Initialisation du salon...</p>
+            <p id="lobby-net-info" class="text-xs font-medium text-stone-500 mt-1">Mise en ligne du salon...</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-copy-link" type="button"
@@ -236,7 +239,6 @@
 
     <!-- ÉCRAN 3 : PLATEAU DE JEU -->
     <section id="screen-game" class="hidden space-y-5">
-      <!-- Barre d'en-tête avec progression segmentée -->
       <div class="bg-white/95 backdrop-blur-xs border border-rose-950/10 rounded-2xl px-5 py-4 space-y-3 shadow-sm">
         <div class="flex items-center justify-between">
           <div>
@@ -326,10 +328,8 @@
       <div id="live-status-bar" class="flex flex-wrap gap-2 justify-center"></div>
     </section>
 
-    <!-- ÉCRAN 4 : RÉSULTAT DE MANCHE (DESIGN ÉDITORIAL BORDEAUX) -->
+    <!-- ÉCRAN 4 : RÉSULTAT DE MANCHE -->
     <section id="screen-round-result" class="hidden max-w-2xl mx-auto w-full space-y-5">
-
-      <!-- En-tête de manche avec barre segmentée -->
       <div class="bg-white/95 backdrop-blur-xs border border-rose-950/10 rounded-2xl px-5 py-4 space-y-2.5 shadow-sm">
         <div class="flex items-center justify-between">
           <div>
@@ -343,7 +343,6 @@
         <div id="res-progress-bars" class="grid gap-1.5"></div>
       </div>
 
-      <!-- Titre verdict éditorial -->
       <div class="px-1 space-y-1">
         <h2 id="res-verdict-headline" class="font-editorial text-3xl sm:text-4xl font-bold text-stone-900 tracking-tight">
           Votre mot l'emporte.
@@ -353,13 +352,10 @@
         </p>
       </div>
 
-      <!-- ================= BLOC RÉSULTATS LETTRES ================= -->
+      <!-- BLOC RÉSULTATS LETTRES -->
       <div id="result-letters-view" class="hidden space-y-4">
-        <!-- Carte comparatif des mots joués en tuiles Scrabble -->
-        <div id="res-letters-players-card" class="bg-white/95 backdrop-blur-xs border border-rose-950/10 rounded-3xl divide-y divide-stone-100 shadow-sm overflow-hidden">
-        </div>
+        <div id="res-letters-players-card" class="bg-white/95 backdrop-blur-xs border border-rose-950/10 rounded-3xl divide-y divide-stone-100 shadow-sm overflow-hidden"></div>
 
-        <!-- Carte Meilleur mot -->
         <div class="bg-white/95 backdrop-blur-xs border border-rose-900/20 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-700">
@@ -369,10 +365,7 @@
             <span id="res-best-word-len" class="text-xs font-bold text-stone-400">0 lettres</span>
           </div>
 
-          <div id="res-best-word-title" class="font-editorial text-3xl sm:text-4xl font-bold tracking-wide text-rose-900">
-            —
-          </div>
-
+          <div id="res-best-word-title" class="font-editorial text-3xl sm:text-4xl font-bold tracking-wide text-rose-900">—</div>
           <p id="res-best-word-def" class="text-sm font-semibold text-stone-800 leading-snug"></p>
           <p id="res-best-word-source" class="text-[11px] font-medium text-stone-400"></p>
 
@@ -382,7 +375,6 @@
           </div>
         </div>
 
-        <!-- Accordéon Revoir le tirage -->
         <details class="bg-white/95 backdrop-blur-xs border border-rose-950/10 rounded-2xl px-5 py-3.5 shadow-sm">
           <summary class="flex items-center justify-between cursor-pointer text-sm font-bold text-stone-700">
             <span>Revoir le tirage</span>
@@ -392,28 +384,24 @@
         </details>
       </div>
 
-      <!-- ================= BLOC RÉSULTATS CHIFFRES ================= -->
+      <!-- BLOC RÉSULTATS CHIFFRES -->
       <div id="result-numbers-view" class="hidden space-y-4">
-        <!-- Cible -->
         <div class="flex items-baseline gap-2.5 px-1">
           <span class="text-sm font-bold text-stone-500">Cible</span>
           <span id="res-num-target" class="font-mono-num text-3xl font-extrabold text-rose-900">000</span>
         </div>
 
-        <!-- Cartes joueurs côte à côte -->
         <div id="res-num-players-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
-        <!-- Ligne Tirage -->
         <div class="flex flex-wrap items-center gap-2.5 px-1">
           <span class="text-xs font-bold uppercase tracking-wider text-stone-500 mr-1">Tirage</span>
           <div id="res-num-draw-chips" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Accordéons : calculs des joueurs + Voir une solution -->
         <div id="res-num-accordions" class="space-y-2.5"></div>
       </div>
 
-      <!-- ================= PIED DE PAGE RÉSULTATS ================= -->
+      <!-- PIED DE PAGE RÉSULTATS -->
       <div class="bg-white/95 backdrop-blur-xs border border-rose-950/10 rounded-3xl p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="res-after-rounds-label" class="text-xs font-bold text-stone-500">Après 1 manche</span>
@@ -434,7 +422,6 @@
 
         <p id="res-next-preview" class="text-center text-xs font-medium text-stone-400"></p>
       </div>
-
     </section>
 
     <!-- ÉCRAN 5 : PODIUM FINAL -->
@@ -887,17 +874,155 @@
     }
 
     // =========================================================
-    // GESTION RÉSEAU MULTIJOUEUR (PEERJS SUR PORT HTTPS 443)
+    // CLIENT MQTT 3.1.1 NATIF (AVEC SUPPORT RETAINED MESSAGES)
     // =========================================================
-    const PEER_PREFIX = 'lmc-bdx-2026-';
+    const MQTT_BROKERS = [
+      { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
+      { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
+    ];
+    const TOPIC_PREFIX = 'lmc-bdx-v4/room/';
+    const PEER_PREFIX = 'lmc-bdx-v4-';
+
+    class NativeMqttSocket {
+      constructor(broker) {
+        this.name = broker.name;
+        this.url = broker.url;
+        this.ws = null;
+        this.connected = false;
+        this.pingTimer = null;
+        this.onConnect = null;
+        this.onMessage = null;
+        this.onClose = null;
+      }
+
+      static encodeLength(len) {
+        const bytes = [];
+        do {
+          let digit = len % 128;
+          len = Math.floor(len / 128);
+          if (len > 0) digit |= 0x80;
+          bytes.push(digit);
+        } while (len > 0);
+        return bytes;
+      }
+
+      static encodeStr(str) {
+        const utf8 = new TextEncoder().encode(str);
+        return [(utf8.length >> 8) & 0xff, utf8.length & 0xff, ...utf8];
+      }
+
+      static buildPacket(headerByte, payloadBytes) {
+        const rem = NativeMqttSocket.encodeLength(payloadBytes.length);
+        const out = new Uint8Array(1 + rem.length + payloadBytes.length);
+        out[0] = headerByte;
+        out.set(rem, 1);
+        out.set(payloadBytes, 1 + rem.length);
+        return out;
+      }
+
+      connect(clientId) {
+        try {
+          this.ws = new WebSocket(this.url, 'mqtt');
+          this.ws.binaryType = 'arraybuffer';
+        } catch {
+          if (this.onClose) this.onClose();
+          return;
+        }
+
+        this.ws.onopen = () => {
+          const varHeader = [0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3C];
+          const pkt = NativeMqttSocket.buildPacket(0x10, [...varHeader, ...NativeMqttSocket.encodeStr(clientId)]);
+          this.ws.send(pkt);
+        };
+
+        this.ws.onmessage = (ev) => {
+          const buf = new Uint8Array(ev.data);
+          let offset = 0;
+          while (offset < buf.length) {
+            const type = buf[offset] >> 4;
+            let multiplier = 1;
+            let remLen = 0;
+            let pos = offset + 1;
+            let digit = 0;
+            do {
+              if (pos >= buf.length) return;
+              digit = buf[pos++];
+              remLen += (digit & 127) * multiplier;
+              multiplier *= 128;
+            } while ((digit & 128) !== 0);
+
+            const packetEnd = pos + remLen;
+            if (packetEnd > buf.length) return;
+
+            if (type === 2) {
+              if (buf[pos + 1] === 0) {
+                this.connected = true;
+                this.pingTimer = setInterval(() => {
+                  if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                    this.ws.send(new Uint8Array([0xC0, 0x00]));
+                  }
+                }, 20000);
+                if (this.onConnect) this.onConnect();
+              }
+            } else if (type === 3) {
+              const qos = (buf[offset] >> 1) & 0x03;
+              const topicLen = (buf[pos] << 8) | buf[pos + 1];
+              let payloadStart = pos + 2 + topicLen;
+              if (qos > 0) payloadStart += 2;
+              const text = new TextDecoder().decode(buf.subarray(payloadStart, packetEnd));
+              if (this.onMessage) this.onMessage(text);
+            }
+            offset = packetEnd;
+          }
+        };
+
+        this.ws.onerror = () => {};
+        this.ws.onclose = () => {
+          const wasConnected = this.connected;
+          this.connected = false;
+          clearInterval(this.pingTimer);
+          if (wasConnected && this.onClose) this.onClose();
+        };
+      }
+
+      subscribe(topic) {
+        if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+        const pkt = NativeMqttSocket.buildPacket(0x82, [0x00, 0x01, ...NativeMqttSocket.encodeStr(topic), 0x00]);
+        this.ws.send(pkt);
+      }
+
+      publish(topic, text, retain = false) {
+        if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+        const payload = new TextEncoder().encode(text);
+        const header = retain ? 0x31 : 0x30;
+        const pkt = NativeMqttSocket.buildPacket(header, [...NativeMqttSocket.encodeStr(topic), ...payload]);
+        this.ws.send(pkt);
+      }
+
+      close() {
+        clearInterval(this.pingTimer);
+        this.connected = false;
+        if (this.ws) {
+          try { this.ws.close(); } catch {}
+        }
+      }
+    }
+
+    // =========================================================
+    // GESTION RÉSEAU HYBRIDE (MULTI-BROKERS WSS + PEERJS)
+    // =========================================================
+    let mqttSockets = [];
     let peer = null;
     let hostConn = null;
     const guestConns = new Map();
+    const seenMsgIds = new Set();
 
     let isHost = false;
     const myId = 'u_' + Math.random().toString(36).slice(2, 10);
     let myPseudo = '';
     let roomCode = '';
+    let hostHeartbeat = null;
     let joinAckReceived = false;
 
     let gameState = {
@@ -941,6 +1066,10 @@
       if ($('lobby-net-info')) $('lobby-net-info').textContent = text;
     }
 
+    function sanitizeCode(raw) {
+      return String(raw || '').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 6);
+    }
+
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let res = '';
@@ -952,28 +1081,22 @@
       return `${window.location.origin}${window.location.pathname}?room=${code}`;
     }
 
-    function ensurePeerLibrary(callback) {
-      if (typeof window.Peer !== 'undefined') {
-        callback(true);
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-      script.onload = () => callback(typeof window.Peer !== 'undefined');
-      script.onerror = () => callback(false);
-      document.head.appendChild(script);
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
       initScrabbleBackground();
       const params = new URLSearchParams(window.location.search);
-      const r = params.get('room');
-      if (r) $('input-room-code').value = r.toUpperCase().trim();
+      const r = sanitizeCode(params.get('room'));
+      if (r.length >= 4) {
+        $('input-room-code').value = r;
+        $('invite-banner').classList.remove('hidden');
+      }
       const savedName = localStorage.getItem('lmc_pseudo');
       if (savedName) $('input-pseudo').value = savedName;
     });
 
-    function cleanupPeer() {
+    function cleanupNetwork() {
+      clearInterval(hostHeartbeat);
+      mqttSockets.forEach(s => s.close());
+      mqttSockets = [];
       guestConns.clear();
       if (hostConn) {
         try { hostConn.close(); } catch {}
@@ -982,6 +1105,144 @@
       if (peer) {
         try { peer.destroy(); } catch {}
         peer = null;
+      }
+    }
+
+    function getActiveChannelCount() {
+      const mqttCount = mqttSockets.filter(s => s.connected).length;
+      const peerOpen = peer && !peer.disconnected && !peer.destroyed ? 1 : 0;
+      return mqttCount + peerOpen;
+    }
+
+    function updateLobbyNetBadge() {
+      const count = getActiveChannelCount();
+      if (count > 0) {
+        setNetStatus('bg-emerald-600', `Salon en ligne • ${count} canal(aux) actif(s)`);
+      } else {
+        setNetStatus('bg-amber-500 animate-pulse', 'Reconnexion au réseau...');
+      }
+    }
+
+    function handleIncomingRaw(msg, peerConn = null) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.senderId === myId) return;
+      if (msg.msgId) {
+        if (seenMsgIds.has(msg.msgId)) return;
+        seenMsgIds.add(msg.msgId);
+        if (seenMsgIds.size > 400) {
+          const first = seenMsgIds.values().next().value;
+          seenMsgIds.delete(first);
+        }
+      }
+      if (isHost) handleHostMessage(msg, peerConn);
+      else handleGuestMessage(msg);
+    }
+
+    function publishEnvelope(obj, retain = false) {
+      if (!roomCode) return;
+      const envelope = {
+        ...obj,
+        senderId: myId,
+        msgId: myId + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+      };
+      const json = JSON.stringify(envelope);
+      const topic = TOPIC_PREFIX + roomCode;
+
+      // 1. Diffusion sur tous les brokers MQTT connectés
+      mqttSockets.forEach(sock => {
+        if (sock.connected) sock.publish(topic, json, retain);
+      });
+
+      // 2. Diffusion directe PeerJS (port 443)
+      if (isHost) {
+        guestConns.forEach(conn => {
+          if (conn && conn.open) {
+            try { conn.send(envelope); } catch {}
+          }
+        });
+      } else if (hostConn && hostConn.open) {
+        try { hostConn.send(envelope); } catch {}
+      }
+    }
+
+    function connectDualNetwork(code, onAnyChannelReady) {
+      cleanupNetwork();
+      let readyCalled = false;
+      const notifyReady = () => {
+        updateLobbyNetBadge();
+        if (!readyCalled) {
+          readyCalled = true;
+          onAnyChannelReady();
+        }
+      };
+
+      // A. Connexion simultanée aux 3 brokers MQTT WebSocket
+      MQTT_BROKERS.forEach(broker => {
+        const sock = new NativeMqttSocket(broker);
+        mqttSockets.push(sock);
+
+        sock.onConnect = () => {
+          sock.subscribe(TOPIC_PREFIX + code);
+          notifyReady();
+        };
+
+        sock.onMessage = (text) => {
+          let msg;
+          try { msg = JSON.parse(text); } catch { return; }
+          handleIncomingRaw(msg, null);
+        };
+
+        sock.onClose = () => {
+          updateLobbyNetBadge();
+        };
+
+        const cid = 'lmc' + Math.random().toString(36).slice(2, 12);
+        sock.connect(cid);
+      });
+
+      // B. Connexion simultanée PeerJS (port HTTPS 443)
+      if (typeof window.Peer !== 'undefined') {
+        try {
+          if (isHost) {
+            peer = new Peer(PEER_PREFIX + code, { debug: 0 });
+            peer.on('open', () => {
+              notifyReady();
+            });
+            peer.on('connection', conn => {
+              conn.on('data', data => {
+                if (data && data.senderId) guestConns.set(data.senderId, conn);
+                handleIncomingRaw(data, conn);
+              });
+              conn.on('open', () => {
+                conn.send({
+                  type: 'STATE',
+                  senderId: myId,
+                  msgId: 'init_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                  state: gameState
+                });
+              });
+            });
+            peer.on('error', () => {});
+          } else {
+            peer = new Peer({ debug: 0 });
+            peer.on('open', () => {
+              notifyReady();
+              hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+              hostConn.on('open', () => {
+                hostConn.send({
+                  type: 'JOIN',
+                  senderId: myId,
+                  msgId: 'pjoin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                  pseudo: myPseudo
+                });
+              });
+              hostConn.on('data', data => {
+                handleIncomingRaw(data, null);
+              });
+            });
+            peer.on('error', () => {});
+          }
+        } catch {}
       }
     }
 
@@ -1000,50 +1261,8 @@
     }
 
     // =========================================================
-    // CRÉER UNE PARTIE (OUVERTURE IMMÉDIATE DU SALON)
+    // CRÉER UNE PARTIE
     // =========================================================
-    function startHostPeer(code) {
-      ensurePeerLibrary(loaded => {
-        if (!loaded) {
-          setNetStatus('bg-amber-500', 'Mode hors-ligne actif (tu peux jouer en solo)');
-          return;
-        }
-        cleanupPeer();
-        try {
-          peer = new Peer(PEER_PREFIX + code, { debug: 0 });
-        } catch {
-          setNetStatus('bg-amber-500', 'Salon local prêt');
-          return;
-        }
-
-        peer.on('open', () => {
-          setNetStatus('bg-emerald-600', 'Salon en ligne • Partage le lien à tes amis');
-        });
-
-        peer.on('connection', conn => {
-          conn.on('data', msg => {
-            if (!msg || typeof msg !== 'object') return;
-            if (msg.senderId) guestConns.set(msg.senderId, conn);
-            handleHostMessage(msg, conn);
-          });
-          conn.on('open', () => {
-            conn.send({ type: 'STATE', state: gameState });
-          });
-        });
-
-        peer.on('error', err => {
-          if (err && err.type === 'unavailable-id') {
-            roomCode = generateRoomCode();
-            $('header-room-code').textContent = roomCode;
-            $('lobby-code-display').textContent = roomCode;
-            startHostPeer(roomCode);
-          } else {
-            setNetStatus('bg-amber-500', 'Connexion P2P limitée • Mode solo disponible');
-          }
-        });
-      });
-    }
-
     function makeEmptyPlayer(id, pseudo, isHostFlag) {
       return {
         id,
@@ -1078,11 +1297,21 @@
       $('host-settings').classList.add('grid');
       $('host-start-wrap').classList.remove('hidden');
       $('guest-wait-msg').classList.add('hidden');
-      setNetStatus('bg-amber-500 animate-pulse', 'Mise en ligne du salon...');
+      setNetStatus('bg-amber-500 animate-pulse', 'Connexion aux relais...');
 
       renderLobby();
       showScreen('lobby');
-      startHostPeer(roomCode);
+
+      connectDualNetwork(roomCode, () => {
+        broadcastState();
+      });
+
+      clearInterval(hostHeartbeat);
+      hostHeartbeat = setInterval(() => {
+        if (gameState.phase === 'lobby') {
+          broadcastState();
+        }
+      }, 2000);
     });
 
     // =========================================================
@@ -1090,9 +1319,11 @@
     // =========================================================
     $('btn-join-room').addEventListener('click', () => {
       const pseudo = $('input-pseudo').value.trim() || 'Joueur';
-      const code = $('input-room-code').value.trim().toUpperCase();
+      const code = sanitizeCode($('input-room-code').value);
+      $('input-room-code').value = code;
+
       if (code.length < 4) {
-        setHomeStatus('Entre un code de salon valide.');
+        setHomeStatus('Entre un code de salon valide (5 caractères).');
         return;
       }
       localStorage.setItem('lmc_pseudo', pseudo);
@@ -1101,51 +1332,32 @@
       roomCode = code;
       joinAckReceived = false;
 
-      setHomeStatus(`Connexion au salon ${roomCode}...`, 'Recherche de l’hôte en cours');
+      setHomeStatus(`Recherche du salon ${roomCode}...`, 'Connexion aux serveurs en cours');
 
-      ensurePeerLibrary(loaded => {
-        if (!loaded) {
-          setHomeStatus('Impossible de charger le module réseau', 'Vérifie ta connexion Internet.');
+      connectDualNetwork(roomCode, () => {
+        setHomeStatus(`Connecté • Entrée dans ${roomCode}...`, 'Synchronisation avec l’hôte');
+        publishEnvelope({ type: 'JOIN', pseudo: myPseudo }, false);
+      });
+
+      const retryJoin = setInterval(() => {
+        if (joinAckReceived) {
+          clearInterval(retryJoin);
           return;
         }
-        cleanupPeer();
-        peer = new Peer({ debug: 0 });
+        publishEnvelope({ type: 'JOIN', pseudo: myPseudo }, false);
+      }, 1000);
 
-        peer.on('open', () => {
-          hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
-
-          hostConn.on('open', () => {
-            hostConn.send({ type: 'JOIN', senderId: myId, pseudo: myPseudo });
-          });
-
-          hostConn.on('data', msg => {
-            handleGuestMessage(msg);
-          });
-
-          const retryInterval = setInterval(() => {
-            if (joinAckReceived || !hostConn) {
-              clearInterval(retryInterval);
-              return;
-            }
-            if (hostConn.open) {
-              hostConn.send({ type: 'JOIN', senderId: myId, pseudo: myPseudo });
-            }
-          }, 1200);
-
-          setTimeout(() => {
-            clearInterval(retryInterval);
-            if (!joinAckReceived) {
-              setHomeStatus(`Salon ${roomCode} introuvable`, 'Vérifie le code et assure-toi que l’hôte est dans le salon.');
-            }
-          }, 9000);
-        });
-
-        peer.on('error', () => {
-          if (!joinAckReceived) {
-            setHomeStatus(`Impossible de joindre ${roomCode}`, 'Vérifie le code auprès de l’hôte.');
+      setTimeout(() => {
+        clearInterval(retryJoin);
+        if (!joinAckReceived) {
+          const active = getActiveChannelCount();
+          if (active === 0) {
+            setHomeStatus('Connexion réseau impossible', 'Vérifie ta connexion Internet ou désactive ton VPN/bloqueur.');
+          } else {
+            setHomeStatus(`Salon ${roomCode} introuvable`, 'Demande à l’hôte de vérifier le code et de garder sa page ouverte.');
           }
-        });
-      });
+        }
+      }, 10000);
     });
 
     $('btn-copy-link').addEventListener('click', () => {
@@ -1165,29 +1377,26 @@
     // =========================================================
     function broadcastState() {
       if (!isHost) return;
-      const packet = { type: 'STATE', state: gameState };
-      guestConns.forEach(conn => {
-        if (conn && conn.open) {
-          try { conn.send(packet); } catch {}
-        }
-      });
+      publishEnvelope({ type: 'STATE', state: gameState }, true);
     }
 
-    function sendToHost(obj) {
-      if (hostConn && hostConn.open) {
-        try { hostConn.send({ ...obj, senderId: myId }); } catch {}
-      }
-    }
-
-    function handleHostMessage(msg, conn) {
+    function handleHostMessage(msg, peerConn) {
       if (msg.type === 'JOIN') {
         const exists = gameState.players.find(p => p.id === msg.senderId);
         if (!exists) {
           gameState.players.push(makeEmptyPlayer(msg.senderId, String(msg.pseudo || 'Invité').slice(0, 16), false));
-          setNetStatus('bg-emerald-600', `${gameState.players.length} joueur(s) connecté(s)`);
           renderLobby();
         }
-        if (conn && conn.open) conn.send({ type: 'STATE', state: gameState });
+        if (peerConn && peerConn.open) {
+          try {
+            peerConn.send({
+              type: 'STATE',
+              senderId: myId,
+              msgId: 'ack_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              state: gameState
+            });
+          } catch {}
+        }
         broadcastState();
       } else if (msg.type === 'SUBMIT_ROUND') {
         const player = gameState.players.find(p => p.id === msg.senderId);
@@ -1201,10 +1410,10 @@
     }
 
     function handleGuestMessage(msg) {
-      if (msg && msg.type === 'STATE') {
-        const amIInList = msg.state.players.some(p => p.id === myId);
+      if (msg && msg.type === 'STATE' && msg.state) {
+        const amIInList = Array.isArray(msg.state.players) && msg.state.players.some(p => p.id === myId);
         if (!amIInList) {
-          sendToHost({ type: 'JOIN', pseudo: myPseudo });
+          publishEnvelope({ type: 'JOIN', pseudo: myPseudo }, false);
           return;
         }
 
@@ -1217,7 +1426,7 @@
           $('host-settings').classList.add('hidden');
           $('host-start-wrap').classList.add('hidden');
           $('guest-wait-msg').classList.remove('hidden');
-          setNetStatus('bg-emerald-600', 'Connecté au salon');
+          updateLobbyNetBadge();
         }
 
         const prevPhase = gameState.phase;
@@ -1852,12 +2061,12 @@
           checkAllPlayersReady();
         }
       } else {
-        sendToHost({ type: 'SUBMIT_ROUND', payload });
+        publishEnvelope({ type: 'SUBMIT_ROUND', payload }, false);
       }
     }
 
     // =========================================================
-    // ÉCRAN DE RÉSULTAT DE MANCHE (STYLE ÉDITORIAL BORDEAUX)
+    // ÉCRAN DE RÉSULTAT DE MANCHE
     // =========================================================
     async function renderRoundResult() {
       const isLetters = gameState.roundType === 'letters';
@@ -1865,7 +2074,6 @@
       $('res-round-subtitle').textContent = `Résultat · Manche ${gameState.currentRound} sur ${gameState.totalRounds}`;
       renderProgressBars('res-progress-bars', gameState.currentRound, gameState.totalRounds);
 
-      // Trier les joueurs pour la manche
       const playersOrdered = [...gameState.players].sort((a, b) => {
         if (a.id === myId) return -1;
         if (b.id === myId) return 1;
@@ -1874,13 +2082,11 @@
 
       const topRoundPts = Math.max(...gameState.players.map(p => p.roundPoints || 0));
       const winners = gameState.players.filter(p => (p.roundPoints || 0) === topRoundPts && topRoundPts > 0);
-      const me = gameState.players.find(p => p.id === myId);
 
       if (isLetters) {
         $('result-letters-view').classList.remove('hidden');
         $('result-numbers-view').classList.add('hidden');
 
-        // Titre verdict
         if (winners.length === 0) {
           $('res-verdict-headline').textContent = 'Aucun mot validé.';
           $('res-verdict-subline').textContent = 'Personne ne marque de point sur ce tirage.';
@@ -1895,7 +2101,6 @@
           $('res-verdict-subline').textContent = `${winners[0].pseudo} remporte la manche.`;
         }
 
-        // Carte des mots des joueurs en tuiles Scrabble
         const card = $('res-letters-players-card');
         card.innerHTML = '';
         playersOrdered.forEach(p => {
@@ -1947,7 +2152,6 @@
           card.appendChild(row);
         });
 
-        // Carte Meilleur mot + Définition + Autres mots
         const bestWords = findBestFrenchWords(gameState.letters, 7);
         if (bestWords.length > 0) {
           const topWord = bestWords[0];
@@ -1978,7 +2182,6 @@
           $('res-other-words-row').classList.add('hidden');
         }
 
-        // Tirage dans l'accordéon "Revoir le tirage"
         const drawWrap = $('res-letters-draw-tiles');
         drawWrap.innerHTML = '';
         gameState.letters.forEach(ch => {
@@ -1986,11 +2189,9 @@
         });
 
       } else {
-        // ================= VUE RÉSULTATS CHIFFRES =================
         $('result-numbers-view').classList.remove('hidden');
         $('result-letters-view').classList.add('hidden');
 
-        // Verdict basé sur l'écart à la cible du meilleur joueur (ou du joueur local)
         const bestDiff = Math.min(...gameState.players.map(p =>
           p.submittedNumber !== null ? Math.abs(p.submittedNumber - gameState.target) : Infinity
         ));
@@ -2015,7 +2216,6 @@
 
         $('res-num-target').textContent = gameState.target;
 
-        // Grille des joueurs côte à côte
         const grid = $('res-num-players-grid');
         grid.innerHTML = '';
         playersOrdered.forEach(p => {
@@ -2053,7 +2253,6 @@
           grid.appendChild(box);
         });
 
-        // Tirage des 6 chiffres
         const chipsWrap = $('res-num-draw-chips');
         chipsWrap.innerHTML = '';
         gameState.numbers.forEach(n => {
@@ -2063,7 +2262,6 @@
           chipsWrap.appendChild(chip);
         });
 
-        // Accordéons : calcul de chaque joueur + Voir une solution
         const accWrap = $('res-num-accordions');
         accWrap.innerHTML = '';
 
@@ -2103,7 +2301,6 @@
           accWrap.appendChild(det);
         });
 
-        // Accordéon "Voir une solution"
         const { exactSolutions, bestApprox } = solveCountdownDetailed(gameState.numbers, gameState.target);
         const solDet = document.createElement('details');
         solDet.className = 'bg-white/95 backdrop-blur-xs border border-rose-900/20 rounded-2xl px-5 py-3.5 shadow-sm';
@@ -2150,7 +2347,6 @@
         accWrap.appendChild(solDet);
       }
 
-      // ================= PIED DE PAGE COMMUN =================
       $('res-after-rounds-label').textContent = `Après ${gameState.currentRound} manche${gameState.currentRound > 1 ? 's' : ''}`;
       const cumulWrap = $('res-cumul-scores');
       cumulWrap.innerHTML = '';
