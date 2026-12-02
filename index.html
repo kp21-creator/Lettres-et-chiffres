@@ -3,119 +3,175 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Le Mot & Le Compte — Multijoueur</title>
+  <title>Le Mot & Le Compte — Édition Rouge</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
-    body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f8fafc; }
-    .tile {
-      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #fafaf9;
+      color: #1c1917;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Tuiles style Scrabble */
+    .scrabble-tile {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #d6d3d1;
+      border-bottom-width: 5px;
+      color: #1c1917;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
       user-select: none;
     }
-    .tile:active { transform: scale(0.94); }
+    .scrabble-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #dc2626;
+    }
+    .scrabble-tile:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    /* Voyelle mise en évidence (+2 pts bonus) */
+    .scrabble-vowel {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+      border-color: #f43f5e;
+      border-bottom-color: #be123c;
+      color: #9f1239;
+    }
+    .scrabble-used {
+      background: #f5f5f4 !important;
+      border-color: #e7e5e4 !important;
+      border-bottom-width: 2px !important;
+      color: #a8a29e !important;
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    /* Tuiles Chiffres */
+    .num-tile {
+      background: #ffffff;
+      border: 2px solid #e7e5e4;
+      border-bottom-width: 4px;
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+    .num-tile:hover:not(:disabled) {
+      border-color: #dc2626;
+      transform: translateY(-2px);
+    }
+    .num-tile-selected {
+      background: #dc2626 !important;
+      border-color: #991b1b !important;
+      color: #ffffff !important;
+      transform: translateY(-2px);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- HEADER -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center font-black text-lg shadow-lg">
+  <!-- HEADER MINIMALISTE -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm tracking-tight">
           MC
         </div>
         <div>
-          <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">Le Mot & Le Compte</h1>
-          <p class="text-[11px] text-slate-400">Chiffres et Lettres Multijoueur</p>
+          <h1 class="font-extrabold text-lg tracking-tight text-stone-900 leading-none">Le Mot & Le Compte</h1>
+          <span class="text-xs font-semibold text-red-600">Édition Rouge • Multijoueur</span>
         </div>
       </div>
 
-      <div id="header-room-badge" class="hidden items-center gap-2">
-        <span id="net-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-        <span class="text-xs text-slate-400 hidden sm:inline">Salon :</span>
-        <span id="header-room-code" class="font-mono font-bold text-sm bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg text-emerald-400">-----</span>
+      <div id="header-room-badge" class="hidden items-center gap-2 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl">
+        <span id="net-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+        <span class="text-xs font-semibold text-stone-500 hidden sm:inline">Salon</span>
+        <span id="header-room-code" class="font-mono-num font-extrabold text-sm text-red-700">-----</span>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
 
     <!-- ÉCRAN 1 : ACCUEIL -->
-    <section id="screen-home" class="space-y-6">
-      <div class="text-center space-y-2 max-w-lg mx-auto">
-        <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Affronte tes amis en direct</h2>
-        <p class="text-sm text-slate-400">Alternance de tirages de lettres et de comptes à résoudre simultanément, à 2, 3, 4 joueurs ou plus.</p>
+    <section id="screen-home" class="space-y-6 max-w-md mx-auto w-full">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold uppercase tracking-wider">
+          Lettres & Chiffres en direct
+        </div>
+        <h2 class="text-3xl font-extrabold tracking-tight text-stone-900">Défie tes amis</h2>
+        <p class="text-sm text-stone-500">Enchaîne les tirages de lettres et de chiffres en simultané avec ton groupe.</p>
       </div>
 
-      <div class="max-w-md mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+      <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm space-y-5">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Ton pseudo</label>
-          <input id="input-pseudo" type="text" maxlength="16" placeholder="Ex: Alex"
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-indigo-500" />
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Ton pseudo</label>
+          <input id="input-pseudo" type="text" maxlength="16" placeholder="Entre ton pseudo..."
+            class="w-full bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-3 text-sm font-bold text-stone-900 focus:outline-none focus:border-red-600 focus:bg-white transition" />
         </div>
 
-        <div class="grid grid-cols-1 gap-3 pt-1">
-          <button id="btn-create-room"
-            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
-            <span>Créer un salon multijoueur</span>
-          </button>
-        </div>
+        <button id="btn-create-room"
+          class="w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-extrabold text-sm transition shadow-md shadow-red-600/20">
+          Créer une partie
+        </button>
 
         <div class="relative flex py-1 items-center">
-          <div class="flex-grow border-t border-slate-800"></div>
-          <span class="flex-shrink mx-3 text-xs text-slate-500 uppercase font-semibold">ou rejoindre</span>
-          <div class="flex-grow border-t border-slate-800"></div>
+          <div class="flex-grow border-t border-stone-200"></div>
+          <span class="flex-shrink mx-3 text-xs text-stone-400 uppercase font-bold">ou rejoindre avec un code</span>
+          <div class="flex-grow border-t border-stone-200"></div>
         </div>
 
         <div class="flex gap-2">
-          <input id="input-room-code" type="text" maxlength="6" placeholder="CODE (ex: ZW3S6)"
-            class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase tracking-widest focus:outline-none focus:border-emerald-500" />
+          <input id="input-room-code" type="text" maxlength="6" placeholder="CODE"
+            class="flex-1 bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-3 text-sm font-mono-num font-bold uppercase tracking-widest text-center text-stone-900 focus:outline-none focus:border-red-600 focus:bg-white transition" />
           <button id="btn-join-room"
-            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm transition">
+            class="px-6 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-sm transition">
             Rejoindre
           </button>
         </div>
 
-        <p id="home-status" class="text-xs text-center text-amber-400 hidden"></p>
+        <div id="home-status-box" class="hidden bg-red-50 border border-red-200 rounded-2xl p-3 text-center space-y-0.5">
+          <p id="home-status" class="text-xs font-bold text-red-700"></p>
+          <p id="home-substatus" class="text-[11px] font-medium text-stone-500"></p>
+        </div>
       </div>
     </section>
 
     <!-- ÉCRAN 2 : SALON D'ATTENTE -->
-    <section id="screen-lobby" class="hidden space-y-5 max-w-xl mx-auto w-full">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 shadow-xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+    <section id="screen-lobby" class="hidden space-y-5 max-w-lg mx-auto w-full">
+      <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-5">
           <div>
-            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Code du salon</span>
-            <div id="lobby-code-display" class="text-3xl font-mono font-black tracking-widest text-emerald-400 mt-0.5">-----</div>
-            <p id="lobby-net-info" class="text-xs text-slate-400 mt-1">Connexion au relais en cours...</p>
+            <span class="text-xs uppercase font-bold tracking-wider text-stone-400">Code d'invitation</span>
+            <div id="lobby-code-display" class="text-4xl font-mono-num font-extrabold tracking-widest text-red-600 mt-0.5">-----</div>
+            <p id="lobby-net-info" class="text-xs font-medium text-stone-500 mt-1">Connexion au salon...</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-copy-link"
-              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold transition flex items-center gap-1.5">
-              Copier le lien d'invitation
+              class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow-sm">
+              Copier le lien
             </button>
             <button id="btn-copy-code"
-              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold transition">
-              Copier code
+              class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+              Copier le code
             </button>
           </div>
         </div>
 
-        <!-- Paramètres (Hôte) -->
-        <div id="host-settings" class="hidden grid-cols-2 gap-3 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+        <!-- Paramètres Hôte -->
+        <div id="host-settings" class="hidden grid-cols-2 gap-3 bg-stone-50 p-4 rounded-2xl border border-stone-200/80">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nombre de manches</label>
-            <select id="select-rounds" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Manches</label>
+            <select id="select-rounds" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold text-stone-800 focus:outline-none focus:border-red-600">
               <option value="4">4 manches (2L + 2C)</option>
               <option value="6" selected>6 manches (3L + 3C)</option>
               <option value="10">10 manches (5L + 5C)</option>
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Temps par manche</label>
-            <select id="select-time" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Chrono</label>
+            <select id="select-time" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold text-stone-800 focus:outline-none focus:border-red-600">
               <option value="30">30 secondes</option>
               <option value="45" selected>45 secondes</option>
               <option value="60">60 secondes</option>
@@ -123,918 +179,9 @@
           </div>
         </div>
 
-        <!-- Liste des joueurs -->
+        <!-- Joueurs -->
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Joueurs connectés (<span id="player-count">1</span>)</span>
-          </div>
-          <ul id="lobby-players-list" class="space-y-2"></ul>
-        </div>
-
-        <div id="host-start-wrap" class="hidden pt-2">
-          <button id="btn-start-game"
-            class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-sm tracking-wide uppercase transition shadow-lg shadow-emerald-600/20">
-            Lancer la partie
-          </button>
-        </div>
-        <p id="guest-wait-msg" class="hidden text-center text-xs text-slate-400 italic">
-          En attente que l'hôte lance la partie...
-        </p>
-      </div>
-    </section>
-
-    <!-- ÉCRAN 3 : JEU EN COURS -->
-    <section id="screen-game" class="hidden space-y-5">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <span id="round-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300">Manche 1/6</span>
-          <h3 id="round-title" class="text-lg sm:text-xl font-black mt-1">Le Mot le plus long</h3>
-        </div>
-        <div class="text-right">
-          <div id="timer-display" class="text-3xl sm:text-4xl font-mono font-black text-emerald-400">45</div>
-          <span class="text-[11px] text-slate-400 uppercase">secondes</span>
-        </div>
-      </div>
-
-      <!-- ZONE LETTRES -->
-      <div id="zone-letters" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
-        <div id="letters-pool" class="flex flex-wrap justify-center gap-2"></div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 min-h-[68px] flex flex-col items-center justify-center">
-          <div id="word-built" class="text-2xl sm:text-3xl font-mono font-black tracking-widest text-indigo-400 min-h-[36px]"></div>
-          <span id="word-length-hint" class="text-xs text-slate-500 mt-1">Clique sur les lettres ou tape au clavier</span>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-2.5">
-          <button id="btn-word-backspace" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Effacer</button>
-          <button id="btn-word-clear" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Tout vider</button>
-          <button id="btn-word-submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black uppercase tracking-wider">Valider ce mot</button>
-        </div>
-        <p id="word-feedback" class="text-center text-xs font-semibold min-h-[18px]"></p>
-      </div>
-
-      <!-- ZONE CHIFFRES -->
-      <div id="zone-numbers" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
-        <div class="text-center">
-          <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">Nombre cible</span>
-          <div id="target-number" class="text-4xl sm:text-5xl font-mono font-black text-amber-400 mt-0.5">000</div>
-        </div>
-
-        <div id="numbers-pool" class="flex flex-wrap justify-center gap-2.5"></div>
-
-        <div class="flex justify-center gap-2.5">
-          <button data-op="+" class="op-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 font-black text-xl transition">+</button>
-          <button data-op="-" class="op-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 font-black text-xl transition">−</button>
-          <button data-op="*" class="op-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 font-black text-xl transition">×</button>
-          <button data-op="/" class="op-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-indigo-600 font-black text-xl transition">÷</button>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 min-h-[90px] space-y-1.5">
-          <div class="flex justify-between items-center text-[11px] text-slate-500 uppercase font-bold">
-            <span>Tes opérations</span>
-            <span>Meilleur proche : <strong id="best-number-so-far" class="text-emerald-400">-</strong></span>
-          </div>
-          <ul id="calc-steps-list" class="font-mono text-sm space-y-1 text-slate-200"></ul>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-2.5">
-          <button id="btn-num-undo" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Annuler étape</button>
-          <button id="btn-num-reset" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Réinitialiser</button>
-          <button id="btn-num-submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black uppercase tracking-wider">Valider ce compte</button>
-        </div>
-        <p id="num-feedback" class="text-center text-xs font-semibold min-h-[18px]"></p>
-      </div>
-
-      <div id="live-status-bar" class="flex flex-wrap gap-2 justify-center"></div>
-    </section>
-
-    <!-- ÉCRAN 4 : RÉSULTAT DE MANCHE -->
-    <section id="screen-round-result" class="hidden max-w-2xl mx-auto w-full bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 shadow-xl">
-      <div class="text-center border-b border-slate-800 pb-4">
-        <span class="text-xs uppercase font-bold text-indigo-400">Fin de la manche</span>
-        <h3 id="result-round-summary" class="text-xl font-black mt-1">Résultats</h3>
-        <p id="optimal-solution-box" class="text-xs text-emerald-400 font-mono bg-emerald-950/50 border border-emerald-800/60 rounded-lg px-3 py-2 mt-2 inline-block"></p>
-      </div>
-
-      <div id="round-scores-list" class="space-y-2.5"></div>
-
-      <div id="host-next-wrap" class="hidden pt-2">
-        <button id="btn-next-round"
-          class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-black text-sm uppercase tracking-wider transition">
-          Manche suivante
-        </button>
-      </div>
-      <p id="guest-next-msg" class="hidden text-center text-xs text-slate-400 italic">
-        L'hôte va lancer la manche suivante...
-      </p>
-    </section>
-
-    <!-- ÉCRAN 5 : PODIUM FINAL -->
-    <section id="screen-podium" class="hidden max-w-xl mx-auto w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-6 shadow-xl">
-      <div>
-        <span class="text-xs uppercase font-extrabold tracking-widest text-amber-400">Partie terminée</span>
-        <h2 class="text-3xl font-black mt-1">Classement Final</h2>
-      </div>
-
-      <div id="podium-list" class="space-y-2.5 text-left"></div>
-
-      <div id="host-restart-wrap" class="hidden pt-2">
-        <button id="btn-restart-game"
-          class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-sm uppercase tracking-wider transition">
-          Rejouer avec le même groupe
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <script>
-    // =========================================================
-    // RELAIS WEBSOCKET TEMPS RÉEL (MQTT OVER WSS - SANS BLOCAGE NAT)
-    // =========================================================
-    const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
-    const TOPIC_PREFIX = 'lmc-kp21-game/v1/';
-
-    let client = null;
-    let isHost = false;
-    const myId = 'u_' + Math.random().toString(36).slice(2, 10);
-    let myPseudo = '';
-    let roomCode = '';
-    let hostSyncInterval = null;
-    let joinAckReceived = false;
-
-    let gameState = {
-      players: [],
-      totalRounds: 6,
-      roundTime: 45,
-      currentRound: 0,
-      roundType: 'letters',
-      letters: [],
-      numbers: [],
-      target: 0,
-      timeLeft: 45,
-      phase: 'lobby'
-    };
-
-    let timerInterval = null;
-    let selectedLetterIndices = [];
-    let hasSubmittedRound = false;
-    let numTiles = [];
-    let selectedTileId = null;
-    let selectedOp = null;
-    let calcHistory = [];
-
-    const $ = id => document.getElementById(id);
-
-    function showScreen(name) {
-      ['home', 'lobby', 'game', 'round-result', 'podium'].forEach(s => {
-        $('screen-' + s).classList.toggle('hidden', s !== name);
-      });
-    }
-
-    function setNetStatus(color, text) {
-      $('net-dot').className = `w-2.5 h-2.5 rounded-full ${color}`;
-      if ($('lobby-net-info')) $('lobby-net-info').textContent = text;
-    }
-
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let res = '';
-      for (let i = 0; i < 5; i++) res += chars[Math.floor(Math.random() * chars.length)];
-      return res;
-    }
-
-    function getCleanInviteUrl(code) {
-      return `${window.location.origin}${window.location.pathname}?room=${code}`;
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      const r = params.get('room');
-      if (r) $('input-room-code').value = r.toUpperCase().trim();
-      const savedName = localStorage.getItem('lmc_pseudo');
-      if (savedName) $('input-pseudo').value = savedName;
-    });
-
-    function roomTopic(code) {
-      return TOPIC_PREFIX + code;
-    }
-
-    function publishMsg(obj) {
-      if (client && client.connected && roomCode) {
-        client.publish(roomTopic(roomCode), JSON.stringify({ ...obj, senderId: myId }));
-      }
-    }
-
-    function connectBroker(onConnected) {
-      if (client) {
-        try { client.end(true); } catch {}
-      }
-      client = mqtt.connect(BROKER_URL, {
-        clientId: 'lmc_' + myId + '_' + Date.now(),
-        clean: true,
-        connectTimeout: 8000,
-        reconnectPeriod: 2000
-      });
-
-      client.on('connect', () => {
-        client.subscribe(roomTopic(roomCode), err => {
-          if (!err && onConnected) onConnected();
-        });
-      });
-
-      client.on('message', (_topic, payload) => {
-        let msg;
-        try { msg = JSON.parse(payload.toString()); } catch { return; }
-        if (msg.senderId === myId) return;
-        if (isHost) handleHostMessage(msg);
-        else handleGuestMessage(msg);
-      });
-
-      client.on('error', () => {
-        setNetStatus('bg-amber-400', 'Reconnexion au relais...');
-      });
-    }
-
-    // =========================================================
-    // CRÉER / REJOINDRE UN SALON
-    // =========================================================
-    $('btn-create-room').addEventListener('click', () => {
-      const pseudo = $('input-pseudo').value.trim() || 'Hôte';
-      localStorage.setItem('lmc_pseudo', pseudo);
-      myPseudo = pseudo;
-      isHost = true;
-      roomCode = generateRoomCode();
-
-      $('home-status').textContent = 'Création du salon en cours...';
-      $('home-status').classList.remove('hidden');
-
-      connectBroker(() => {
-        gameState.players = [{ id: myId, pseudo: myPseudo, score: 0, isHost: true, ready: false, lastResult: null }];
-        $('header-room-badge').classList.remove('hidden');
-        $('header-room-badge').classList.add('flex');
-        $('header-room-code').textContent = roomCode;
-        $('lobby-code-display').textContent = roomCode;
-        $('host-settings').classList.remove('hidden');
-        $('host-settings').classList.add('grid');
-        $('host-start-wrap').classList.remove('hidden');
-        setNetStatus('bg-emerald-400', 'Salon en ligne • Prêt à recevoir tes amis');
-        renderLobby();
-        showScreen('lobby');
-        broadcastState();
-
-        clearInterval(hostSyncInterval);
-        hostSyncInterval = setInterval(() => {
-          if (gameState.phase === 'lobby') broadcastState();
-        }, 2500);
-      });
-    });
-
-    $('btn-join-room').addEventListener('click', () => {
-      const pseudo = $('input-pseudo').value.trim() || 'Joueur';
-      const code = $('input-room-code').value.trim().toUpperCase();
-      if (code.length < 4) {
-        $('home-status').textContent = 'Entre le code du salon (ex: ZW3S6).';
-        $('home-status').classList.remove('hidden');
-        return;
-      }
-      localStorage.setItem('lmc_pseudo', pseudo);
-      myPseudo = pseudo;
-      isHost = false;
-      roomCode = code;
-      joinAckReceived = false;
-
-      $('home-status').textContent = `Connexion au salon ${roomCode}...`;
-      $('home-status').classList.remove('hidden');
-
-      connectBroker(() => {
-        publishMsg({ type: 'JOIN', pseudo: myPseudo });
-        const retryJoin = setInterval(() => {
-          if (joinAckReceived) clearInterval(retryJoin);
-          else publishMsg({ type: 'JOIN', pseudo: myPseudo });
-        }, 1200);
-
-        setTimeout(() => {
-          clearInterval(retryJoin);
-          if (!joinAckReceived) {
-            $('home-status').textContent = `Aucun hôte trouvé sur le code ${roomCode}. Vérifie le code ou demande à l'hôte de recréer le salon.`;
-          }
-        }, 9000);
-      });
-    });
-
-    $('btn-copy-link').addEventListener('click', () => {
-      navigator.clipboard.writeText(getCleanInviteUrl(roomCode));
-      $('btn-copy-link').textContent = 'Lien copié !';
-      setTimeout(() => $('btn-copy-link').textContent = "Copier le lien d'invitation", 2000);
-    });
-
-    $('btn-copy-code').addEventListener('click', () => {
-      navigator.clipboard.writeText(roomCode);
-      $('btn-copy-code').textContent = 'Copié !';
-      setTimeout(() => $('btn-copy-code').textContent = 'Copier code', 2000);
-    });
-
-    // =========================================================
-    // SYNCHRONISATION HÔTE <-> INVITÉS
-    // =========================================================
-    function broadcastState() {
-      if (!isHost) return;
-      publishMsg({ type: 'STATE', state: gameState });
-    }
-
-    function handleHostMessage(msg) {
-      if (msg.type === 'JOIN') {
-        const exists = gameState.players.find(p => p.id === msg.senderId);
-        if (!exists) {
-          gameState.players.push({
-            id: msg.senderId,
-            pseudo: String(msg.pseudo || 'Invité').slice(0, 16),
-            score: 0,
-            isHost: false,
-            ready: false,
-            lastResult: null
-          });
-          setNetStatus('bg-emerald-400', `${gameState.players.length} joueur(s) connecté(s)`);
-          renderLobby();
-        }
-        broadcastState();
-      } else if (msg.type === 'SUBMIT_ROUND') {
-        const player = gameState.players.find(p => p.id === msg.senderId);
-        if (player && !player.ready) {
-          player.ready = true;
-          player.score += msg.points || 0;
-          player.lastResult = msg.detail || '';
-          broadcastState();
-          renderLiveStatus();
-          checkAllPlayersReady();
-        }
-      }
-    }
-
-    function handleGuestMessage(msg) {
-      if (msg.type === 'STATE') {
-        const amIInList = msg.state.players.some(p => p.id === myId);
-        if (!amIInList) {
-          publishMsg({ type: 'JOIN', pseudo: myPseudo });
-          return;
-        }
-
-        if (!joinAckReceived) {
-          joinAckReceived = true;
-          $('header-room-badge').classList.remove('hidden');
-          $('header-room-badge').classList.add('flex');
-          $('header-room-code').textContent = roomCode;
-          $('lobby-code-display').textContent = roomCode;
-          $('guest-wait-msg').classList.remove('hidden');
-          setNetStatus('bg-emerald-400', 'Connecté au salon de l’hôte');
-        }
-
-        const prevPhase = gameState.phase;
-        const prevRound = gameState.currentRound;
-        gameState = msg.state;
-
-        if (gameState.phase === 'lobby') {
-          renderLobby();
-          showScreen('lobby');
-        } else if (gameState.phase === 'playing') {
-          if (prevPhase !== 'playing' || prevRound !== gameState.currentRound) {
-            setupLocalRoundUI();
-          }
-          $('timer-display').textContent = gameState.timeLeft;
-          renderLiveStatus();
-          showScreen('game');
-        } else if (gameState.phase === 'round-result') {
-          renderRoundResult();
-          showScreen('round-result');
-        } else if (gameState.phase === 'podium') {
-          renderPodium();
-          showScreen('podium');
-        }
-      }
-    }
-
-    function renderLobby() {
-      $('player-count').textContent = gameState.players.length;
-      const list = $('lobby-players-list');
-      list.innerHTML = '';
-      gameState.players.forEach(p => {
-        const li = document.createElement('li');
-        li.className = 'flex items-center justify-between bg-slate-950 border border-slate-800 px-3.5 py-2.5 rounded-xl';
-        const left = document.createElement('span');
-        left.className = 'font-bold text-sm';
-        left.textContent = p.pseudo;
-        const badge = document.createElement('span');
-        badge.className = p.isHost
-          ? 'text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300'
-          : 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
-        badge.textContent = p.isHost ? 'Hôte' : 'Prêt';
-        li.append(left, badge);
-        list.appendChild(li);
-      });
-    }
-
-    // =========================================================
-    // LOGIQUE DU JEU (TIRAGES, VALIDATION, SOLVEUR)
-    // =========================================================
-    const VOWELS = 'AAAAAEEEEEEEIIIIIOOOOOUUUY';
-    const CONSONANTS = 'BBCCDDDFFGGHHJKLLLLMMMNNNNNPPQRRRRRSSSSSSTTTTTTVWXZ';
-
-    function drawLetters() {
-      const arr = [];
-      for (let i = 0; i < 4; i++) arr.push(VOWELS[Math.floor(Math.random() * VOWELS.length)]);
-      for (let i = 0; i < 6; i++) arr.push(CONSONANTS[Math.floor(Math.random() * CONSONANTS.length)]);
-      return arr.sort(() => Math.random() - 0.5);
-    }
-
-    function drawNumbers() {
-      const pool = [1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,25,50,75,100];
-      pool.sort(() => Math.random() - 0.5);
-      return {
-        numbers: pool.slice(0, 6),
-        target: Math.floor(Math.random() * 899) + 101
-      };
-    }
-
-    function solveCountdown(nums, target) {
-      let bestDiff = Infinity;
-      let bestExpr = '';
-
-      function search(items) {
-        for (const it of items) {
-          const diff = Math.abs(it.val - target);
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            bestExpr = it.expr;
-          }
-          if (bestDiff === 0) return;
-        }
-        if (items.length <= 1 || bestDiff === 0) return;
-
-        for (let i = 0; i < items.length; i++) {
-          for (let j = i + 1; j < items.length; j++) {
-            const a = items[i], b = items[j];
-            const rest = items.filter((_, idx) => idx !== i && idx !== j);
-            const candidates = [
-              { val: a.val + b.val, expr: `(${a.expr} + ${b.expr})` },
-              { val: a.val * b.val, expr: `(${a.expr} × ${b.expr})` }
-            ];
-            if (a.val > b.val) candidates.push({ val: a.val - b.val, expr: `(${a.expr} - ${b.expr})` });
-            if (b.val > a.val) candidates.push({ val: b.val - a.val, expr: `(${b.expr} - ${a.expr})` });
-            if (b.val !== 0 && a.val % b.val === 0) candidates.push({ val: a.val / b.val, expr: `(${a.expr} ÷ ${b.expr})` });
-            if (a.val !== 0 && b.val % a.val === 0) candidates.push({ val: b.val / a.val, expr: `(${b.expr} ÷ ${a.expr})` });
-
-            for (const c of candidates) {
-              search([...rest, c]);
-              if (bestDiff === 0) return;
-            }
-          }
-        }
-      }
-
-      search(nums.map(n => ({ val: n, expr: String(n) })));
-      return { diff: bestDiff, expr: bestExpr };
-    }
-
-    async function checkFrenchWord(word) {
-      if (word.length < 2) return false;
-      try {
-        const res = await fetch(`https://fr.wiktionary.org/w/api.php?action=query&titles=${encodeURIComponent(word.toLowerCase())}&format=json&origin=*`);
-        const data = await res.json();
-        const pages = data.query.pages;
-        return !pages['-1'];
-      } catch {
-        return word.length >= 3;
-      }
-    }
-
-    $('btn-start-game').addEventListener('click', () => {
-      if (!isHost) return;
-      gameState.totalRounds = parseInt($('select-rounds').value, 10);
-      gameState.roundTime = parseInt($('select-time').value, 10);
-      gameState.currentRound = 0;
-      gameState.players.forEach(p => { p.score = 0; p.ready = false; p.lastResult = null; });
-      startNextRound();
-    });
-
-    $('btn-next-round').addEventListener('click', () => {
-      if (!isHost) return;
-      if (gameState.currentRound >= gameState.totalRounds) {
-        gameState.phase = 'podium';
-        broadcastState();
-        renderPodium();
-        showScreen('podium');
-      } else {
-        startNextRound();
-      }
-    });
-
-    $('btn-restart-game').addEventListener('click', () => {
-      if (!isHost) return;
-      gameState.phase = 'lobby';
-      gameState.currentRound = 0;
-      gameState.players.forEach(p => { p.score = 0; p.ready = false; p.lastResult = null; });
-      broadcastState();
-      renderLobby();
-      showScreen('lobby');
-    });
-
-    function startNextRound() {
-      gameState.currentRound++;
-      gameState.roundType = (gameState.currentRound % 2 === 1) ? 'letters' : 'numbers';
-      gameState.timeLeft = gameState.roundTime;
-      gameState.phase = 'playing';
-      gameState.players.forEach(p => { p.ready = false; p.lastResult = null; });
-
-      if (gameState.roundType === 'letters') {
-        gameState.letters = drawLetters();
-      } else {
-        const draw = drawNumbers();
-        gameState.numbers = draw.numbers;
-        gameState.target = draw.target;
-      }
-
-      broadcastState();
-      setupLocalRoundUI();
-      showScreen('game');
-
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        gameState.timeLeft--;
-        $('timer-display').textContent = gameState.timeLeft;
-        broadcastState();
-        if (gameState.timeLeft <= 0) finishRoundHost();
-      }, 1000);
-    }
-
-    function checkAllPlayersReady() {
-      if (!isHost) return;
-      if (gameState.players.every(p => p.ready)) finishRoundHost();
-    }
-
-    function finishRoundHost() {
-      clearInterval(timerInterval);
-      gameState.players.forEach(p => {
-        if (!p.ready) {
-          p.ready = true;
-          p.lastResult = 'Temps écoulé (0 pt)';
-        }
-      });
-      gameState.phase = 'round-result';
-      broadcastState();
-      renderRoundResult();
-      showScreen('round-result');
-    }
-
-    // =========================================================
-    // INTERFACE MANCHE LOCALE
-    // =========================================================
-    function setupLocalRoundUI() {
-      hasSubmittedRound = false;
-      $('round-badge').textContent = `Manche ${gameState.currentRound}/${gameState.totalRounds}`;
-      $('timer-display').textContent = gameState.timeLeft;
-      renderLiveStatus();
-
-      if (gameState.roundType === 'letters') {
-        $('round-title').textContent = 'Le Mot le plus long';
-        $('zone-letters').classList.remove('hidden');
-        $('zone-numbers').classList.add('hidden');
-        selectedLetterIndices = [];
-        $('word-feedback').textContent = '';
-        $('btn-word-submit').disabled = false;
-        renderLettersPool();
-      } else {
-        $('round-title').textContent = 'Le Compte est bon';
-        $('zone-numbers').classList.remove('hidden');
-        $('zone-letters').classList.add('hidden');
-        $('target-number').textContent = gameState.target;
-        $('num-feedback').textContent = '';
-        $('btn-num-submit').disabled = false;
-        numTiles = gameState.numbers.map((val, idx) => ({ id: idx, val, used: false }));
-        selectedTileId = null;
-        selectedOp = null;
-        calcHistory = [];
-        renderNumbersBoard();
-      }
-    }
-
-    function renderLiveStatus() {
-      const bar = $('live-status-bar');
-      bar.innerHTML = '';
-      gameState.players.forEach(p => {
-        const chip = document.createElement('span');
-        chip.className = p.ready
-          ? 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-          : 'text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-400';
-        chip.textContent = `${p.pseudo} : ${p.ready ? 'Validé' : 'Réfléchit...'}`;
-        bar.appendChild(chip);
-      });
-    }
-
-    // --- LETTRES ---
-    function renderLettersPool() {
-      const pool = $('letters-pool');
-      pool.innerHTML = '';
-      gameState.letters.forEach((char, idx) => {
-        const used = selectedLetterIndices.includes(idx);
-        const btn = document.createElement('button');
-        btn.className = `tile w-11 h-12 sm:w-12 sm:h-14 rounded-xl font-black text-xl border ${
-          used
-            ? 'bg-slate-950 border-slate-800 text-slate-600 cursor-not-allowed'
-            : 'bg-indigo-600 border-indigo-400 text-white shadow-md hover:bg-indigo-500'
-        }`;
-        btn.textContent = char;
-        btn.disabled = used || hasSubmittedRound;
-        btn.addEventListener('click', () => {
-          if (!used && !hasSubmittedRound) {
-            selectedLetterIndices.push(idx);
-            renderLettersPool();
-          }
-        });
-        pool.appendChild(btn);
-      });
-      $('word-built').textContent = selectedLetterIndices.map(i => gameState.letters[i]).join('');
-    }
-
-    $('btn-word-backspace').addEventListener('click', () => {
-      if (hasSubmittedRound) return;
-      selectedLetterIndices.pop();
-      renderLettersPool();
-    });
-
-    $('btn-word-clear').addEventListener('click', () => {
-      if (hasSubmittedRound) return;
-      selectedLetterIndices = [];
-      renderLettersPool();
-    });
-
-    window.addEventListener('keydown', e => {
-      if (gameState.phase !== 'playing' || gameState.roundType !== 'letters' || hasSubmittedRound) return;
-      if (document.activeElement.tagName === 'INPUT') return;
-      const key = e.key.toUpperCase();
-      if (key === 'BACKSPACE') {
-        selectedLetterIndices.pop();
-        renderLettersPool();
-      } else if (key === 'ENTER') {
-        $('btn-word-submit').click();
-      } else if (/^[A-Z]$/.test(key)) {
-        const freeIdx = gameState.letters.findIndex((ch, i) => ch === key && !selectedLetterIndices.includes(i));
-        if (freeIdx !== -1) {
-          selectedLetterIndices.push(freeIdx);
-          renderLettersPool();
-        }
-      }
-    });
-
-    $('btn-word-submit').addEventListener('click', async () => {
-      if (hasSubmittedRound) return;
-      const word = selectedLetterIndices.map(i => gameState.letters[i]).join('');
-      if (word.length < 2) {
-        $('word-feedback').textContent = 'Forme un mot d’au moins 2 lettres.';
-        $('word-feedback').className = 'text-center text-xs font-semibold text-amber-400';
-        return;
-      }
-      $('btn-word-submit').disabled = true;
-      $('word-feedback').textContent = 'Vérification dans le dictionnaire...';
-      $('word-feedback').className = 'text-center text-xs font-semibold text-slate-400';
-
-      const valid = await checkFrenchWord(word);
-      hasSubmittedRound = true;
-      const pts = valid ? (word.length === 10 ? 18 : word.length) : 0;
-      const detail = valid ? `${word} (+${pts} pts)` : `${word} (Refusé : 0 pt)`;
-
-      $('word-feedback').textContent = valid
-        ? `Mot validé : ${word} (+${pts} points) ! En attente des autres...`
-        : `« ${word} » n'a pas été trouvé dans le dictionnaire (0 pt).`;
-      $('word-feedback').className = valid
-        ? 'text-center text-xs font-bold text-emerald-400'
-        : 'text-center text-xs font-bold text-rose-400';
-
-      submitRoundScore(pts, detail);
-    });
-
-    // --- CHIFFRES ---
-    function getBestNumberFromTiles() {
-      let best = null;
-      let minDiff = Infinity;
-      numTiles.forEach(t => {
-        const d = Math.abs(t.val - gameState.target);
-        if (d < minDiff) {
-          minDiff = d;
-          best = t.val;
-        }
-      });
-      return best;
-    }
-
-    function renderNumbersBoard() {
-      const pool = $('numbers-pool');
-      pool.innerHTML = '';
-      numTiles.forEach(tile => {
-        if (tile.used) return;
-        const isSel = tile.id === selectedTileId;
-        const btn = document.createElement('button');
-        btn.className = `tile px-4 py-3 rounded-xl font-mono font-black text-xl border ${
-          isSel
-            ? 'bg-amber-500 border-amber-300 text-slate-950 scale-105'
-            : 'bg-slate-800 border-slate-700 text-white hover:border-amber-400'
-        }`;
-        btn.textContent = tile.val;
-        btn.disabled = hasSubmittedRound;
-        btn.addEventListener('click', () => handleTileClick(tile));
-        pool.appendChild(btn);
-      });
-
-      document.querySelectorAll('.op-btn').forEach(btn => {
-        const op = btn.dataset.op;
-        btn.classList.toggle('bg-indigo-600', selectedOp === op);
-        btn.classList.toggle('bg-slate-800', selectedOp !== op);
-      });
-
-      const list = $('calc-steps-list');
-      list.innerHTML = '';
-      calcHistory.forEach(step => {
-        const li = document.createElement('li');
-        const sym = step.op === '*' ? '×' : step.op === '/' ? '÷' : step.op;
-        li.textContent = `${step.a} ${sym} ${step.b} = ${step.res}`;
-        list.appendChild(li);
-      });
-
-      $('best-number-so-far').textContent = getBestNumberFromTiles() ?? '-';
-    }
-
-    document.querySelectorAll('.op-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (hasSubmittedRound || selectedTileId === null) return;
-        selectedOp = btn.dataset.op;
-        renderNumbersBoard();
-      });
-    });
-
-    function handleTileClick(tile) {
-      if (hasSubmittedRound) return;
-      if (selectedTileId === null) {
-        selectedTileId = tile.id;
-      } else if (selectedTileId === tile.id) {
-        selectedTileId = null;
-        selectedOp = null;
-      } else if (selectedOp) {
-        const tileA = numTiles.find(t => t.id === selectedTileId);
-        const tileB = tile;
-        let res = null;
-        if (selectedOp === '+') res = tileA.val + tileB.val;
-        if (selectedOp === '-') {
-          if (tileA.val <= tileB.val) return;
-          res = tileA.val - tileB.val;
-        }
-        if (selectedOp === '*') res = tileA.val * tileB.val;
-        if (selectedOp === '/') {
-          if (tileB.val === 0 || tileA.val % tileB.val !== 0) return;
-          res = tileA.val / tileB.val;
-        }
-
-        tileA.used = true;
-        tileB.used = true;
-        const newTile = { id: Date.now() + Math.random(), val: res, used: false };
-        numTiles.push(newTile);
-        calcHistory.push({ a: tileA.val, op: selectedOp, b: tileB.val, res, tileA, tileB, newTile });
-        selectedTileId = newTile.id;
-        selectedOp = null;
-      } else {
-        selectedTileId = tile.id;
-      }
-      renderNumbersBoard();
-    }
-
-    $('btn-num-undo').addEventListener('click', () => {
-      if (hasSubmittedRound || calcHistory.length === 0) return;
-      const last = calcHistory.pop();
-      last.tileA.used = false;
-      last.tileB.used = false;
-      numTiles = numTiles.filter(t => t.id !== last.newTile.id);
-      selectedTileId = null;
-      selectedOp = null;
-      renderNumbersBoard();
-    });
-
-    $('btn-num-reset').addEventListener('click', () => {
-      if (hasSubmittedRound) return;
-      numTiles = gameState.numbers.map((val, idx) => ({ id: idx, val, used: false }));
-      selectedTileId = null;
-      selectedOp = null;
-      calcHistory = [];
-      renderNumbersBoard();
-    });
-
-    $('btn-num-submit').addEventListener('click', () => {
-      if (hasSubmittedRound) return;
-      hasSubmittedRound = true;
-      $('btn-num-submit').disabled = true;
-
-      const best = getBestNumberFromTiles();
-      const diff = Math.abs(best - gameState.target);
-      let pts = 0;
-      if (diff === 0) pts = 10;
-      else if (diff <= 5) pts = 7;
-      else if (diff <= 10) pts = 5;
-      else if (diff <= 25) pts = 3;
-
-      const detail = diff === 0
-        ? `Compte exact : ${best} (+10 pts)`
-        : `${best} (écart de ${diff} → +${pts} pts)`;
-
-      $('num-feedback').textContent = `Validé : ${detail}. En attente des autres...`;
-      $('num-feedback').className = 'text-center text-xs font-bold text-emerald-400';
-
-      submitRoundScore(pts, detail);
-    });
-
-    function submitRoundScore(points, detail) {
-      if (isHost) {
-        const me = gameState.players.find(p => p.id === myId);
-        if (me && !me.ready) {
-          me.ready = true;
-          me.score += points;
-          me.lastResult = detail;
-          broadcastState();
-          renderLiveStatus();
-          checkAllPlayersReady();
-        }
-      } else {
-        publishMsg({ type: 'SUBMIT_ROUND', points, detail });
-      }
-    }
-
-    // =========================================================
-    // RÉSULTATS & PODIUM
-    // =========================================================
-    function renderRoundResult() {
-      $('result-round-summary').textContent = `Manche ${gameState.currentRound}/${gameState.totalRounds} terminée`;
-
-      if (gameState.roundType === 'numbers') {
-        const sol = solveCountdown(gameState.numbers, gameState.target);
-        $('optimal-solution-box').textContent = sol.diff === 0
-          ? `Solution possible : ${sol.expr} = ${gameState.target}`
-          : `Meilleure approche : ${sol.expr} (écart ${sol.diff})`;
-        $('optimal-solution-box').classList.remove('hidden');
-      } else {
-        $('optimal-solution-box').textContent = `Tirage : ${gameState.letters.join(' ')}`;
-        $('optimal-solution-box').classList.remove('hidden');
-      }
-
-      const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
-      const list = $('round-scores-list');
-      list.innerHTML = '';
-      sorted.forEach(p => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl';
-        row.innerHTML = `
-          <div>
-            <div class="font-bold text-sm"></div>
-            <div class="text-xs text-slate-400"></div>
-          </div>
-          <div class="font-mono font-black text-lg text-emerald-400">${p.score} pts</div>
-        `;
-        row.querySelector('div > div:first-child').textContent = p.pseudo;
-        row.querySelector('div > div:last-child').textContent = p.lastResult || '0 pt';
-        list.appendChild(row);
-      });
-
-      if (isHost) {
-        $('host-next-wrap').classList.remove('hidden');
-        $('guest-next-msg').classList.add('hidden');
-        $('btn-next-round').textContent = gameState.currentRound >= gameState.totalRounds
-          ? 'Voir le podium final'
-          : 'Manche suivante';
-      } else {
-        $('host-next-wrap').classList.add('hidden');
-        $('guest-next-msg').classList.remove('hidden');
-      }
-    }
-
-    function renderPodium() {
-      const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
-      const list = $('podium-list');
-      list.innerHTML = '';
-      sorted.forEach((p, idx) => {
-        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-        const row = document.createElement('div');
-        row.className = `flex items-center justify-between px-4 py-3.5 rounded-xl border ${
-          idx === 0 ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-950 border-slate-800'
-        }`;
-        row.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="text-xl">${medal}</span>
-            <span class="font-black text-base"></span>
-          </div>
-          <span class="font-mono font-black text-lg text-emerald-400">${p.score} pts</span>
-        `;
-        row.querySelector('span:last-child').textContent = p.pseudo;
-        list.appendChild(row);
-      });
-
-      $('host-restart-wrap').classList.toggle('hidden', !isHost);
-    }
-  </script>
-</body>
-</html>
+          <span class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2.5">
+            Joueurs présents (<span id="player-count">1</span>)
+          </span>
+          <ul id="lobby-players
