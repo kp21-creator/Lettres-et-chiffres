@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Le Mot & Le Compte — Édition Rouge</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap');
     body {
@@ -16,7 +16,6 @@
     .font-mono-num {
       font-family: 'JetBrains Mono', monospace;
     }
-    /* Tuiles style Scrabble */
     .scrabble-tile {
       background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
       border: 2px solid #d6d3d1;
@@ -33,7 +32,6 @@
       transform: translateY(2px);
       border-bottom-width: 2px;
     }
-    /* Voyelle mise en évidence (+2 pts bonus) */
     .scrabble-vowel {
       background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
       border-color: #f43f5e;
@@ -48,7 +46,6 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
-    /* Tuiles Chiffres */
     .num-tile {
       background: #ffffff;
       border: 2px solid #e7e5e4;
@@ -70,7 +67,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- HEADER MINIMALISTE -->
+  <!-- HEADER -->
   <header class="bg-white border-b border-stone-200 sticky top-0 z-20">
     <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
@@ -184,4 +181,66 @@
           <span class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2.5">
             Joueurs présents (<span id="player-count">1</span>)
           </span>
-          <ul id="lobby-players
+          <ul id="lobby-players-list" class="space-y-2"></ul>
+        </div>
+
+        <div id="host-start-wrap" class="hidden pt-1">
+          <button id="btn-start-game"
+            class="w-full py-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm tracking-wide uppercase transition shadow-md shadow-red-600/20">
+            Lancer la partie
+          </button>
+        </div>
+        <p id="guest-wait-msg" class="hidden text-center text-xs font-medium text-stone-400">
+          En attente du lancement par l'hôte...
+        </p>
+      </div>
+    </section>
+
+    <!-- ÉCRAN 3 : PLATEAU DE JEU -->
+    <section id="screen-game" class="hidden space-y-5">
+      <div class="bg-white border border-stone-200 rounded-2xl px-5 py-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3">
+          <span id="round-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-xl bg-red-600 text-white">
+            Manche 1/6
+          </span>
+          <h3 id="round-title" class="text-lg sm:text-xl font-extrabold text-stone-900">Le Mot le plus long</h3>
+        </div>
+        <div class="flex items-center gap-2 bg-red-50 border border-red-200 px-3.5 py-1.5 rounded-2xl">
+          <span id="timer-display" class="text-2xl sm:text-3xl font-mono-num font-extrabold text-red-600">45</span>
+          <span class="text-xs font-bold text-red-400">s</span>
+        </div>
+      </div>
+
+      <!-- ZONE LETTRES -->
+      <div id="zone-letters" class="hidden bg-white border border-stone-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-stone-500">Clique sur les tuiles ou utilise ton clavier</span>
+          <span class="inline-flex items-center gap-1.5 font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+            Voyelles en rose = +2 pts bonus par voyelle
+          </span>
+        </div>
+
+        <div id="letters-pool" class="flex flex-wrap justify-center gap-2.5 sm:gap-3"></div>
+
+        <div class="bg-stone-50 border-2 border-stone-200 rounded-2xl p-4 min-h-[84px] flex flex-col items-center justify-center">
+          <div id="word-built" class="flex flex-wrap justify-center gap-1.5 min-h-[44px] items-center"></div>
+          <span id="word-bonus-preview" class="text-xs font-bold text-red-600 mt-2"></span>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="btn-word-backspace" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+            Effacer lettre
+          </button>
+          <button id="btn-word-clear" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+            Tout vider
+          </button>
+          <button id="btn-word-submit" class="px-7 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold uppercase tracking-wider transition shadow-sm">
+            Valider ce mot
+          </button>
+        </div>
+        <p id="word-feedback" class="text-center text-xs font-bold min-h-[18px]"></p>
+      </div>
+
+      <!-- ZONE CHIFFRES -->
+      <div id="zone-numbers" class="hidden bg-white border border-stone-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="max-w-sm mx-auto bg-red-600 text-white rounded-2xl p-4 text-
